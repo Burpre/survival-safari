@@ -2,7 +2,7 @@
 AddType application/manifest+json .webmanifest
 AddType text/javascript .js
 <IfModule mod_headers.c>
-  <FilesMatch "(index\.html|sw\.js|manifest\.webmanifest)$">
+  <FilesMatch "(index\.html|sw\.js|manifest\.webmanifest|version\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.png$">

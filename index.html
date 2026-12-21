@@ -437,11 +437,10 @@ function startAttack(i,free){
   const p=S.players[i];
   if(!RULES.patrol&&!p.hand.some(id=>C(id).t!=='ranger')){draw(i,1);log(`${who(i)} had nothing to attack with and drew 1.`);if(!p.hand.some(id=>C(id).t!=='ranger')){startAttack(nxt(i),true)}return}
   if(p.hand.length&&!p.hand.some(id=>C(id).t!=='ranger')){
-    // Only Rangers left: lay one down on patrol. It ends the turn, or the round if it was the last card.
-    const r=p.hand.find(id=>C(id).t==='ranger');p.hand=p.hand.filter(x=>x!==r);S.pile.splice(S.pile.length-1,0,r);
-    log(`${who(i)} ${YOU(i)?'lay':'lays'} a Ranger down on patrol.`);
-    if(!p.hand.length){endRound(i);return}
-    startAttack(nxt(i),true);
+    // Only Rangers left: lay them all down on patrol together, and go out.
+    const rs=p.hand.slice();p.hand=[];S.pile.splice(S.pile.length-1,0,...rs);
+    log(`${who(i)} ${YOU(i)?'lay':'lays'} ${rs.length===1?'a Ranger':'all '+rs.length+' Rangers'} down on patrol.`);
+    endRound(i);
   }
 }
 function legalAttack(ids){
@@ -828,7 +827,7 @@ function rulesHTML(){
   <h3>Your turn</h3><ol>
   <li><b>Defend.</b> Beat the attack with 1 or 2 animals whose counts add up to at least its count. You may add one Ranger. Use 2 animals only when neither can win alone: if one card beats the attack by itself (by its count, your territory or its power), play it on its own. Can't or won't? <b>Retreat</b>: draw 2, your turn ends and the next player gets a free turn.</li>
   <li><b>Reinforce.</b> Do what the beaten card says. Used your last card? Draw 1.</li>
-  <li><b>Attack.</b> Play any card except a Ranger (if Rangers are all you have, lay one down on patrol), or any 2 Herd animals together. It's the next player's attack.</li></ol>
+  <li><b>Attack.</b> Play any card except a Ranger (if Rangers are all you have, lay them all down on patrol and go out), or any 2 Herd animals together. It's the next player's attack.</li></ol>
   <h3>Territories</h3><p>Each player gets one territory tile at the start, shown next to their name. Your territory adds to any defence that includes an animal of its group. Every card shows its group in the top corner.</p>
   <ul>${TERRS.map(t=>`<li>${t[2]} <b>${t[0]}</b>: ${terrText(t)}.</li>`).join('')}</ul>
   <h3>The Great Migration</h3><p>The game ends when anyone reaches the end score: 56 in a standard game. Every time a disaster is played as an attack, the herds move and the end score drops by 1, down to 40. In a quick game it starts at 34 and stops at 24.</p>
@@ -836,7 +835,7 @@ function rulesHTML(){
   <p><b>Learning cues</b> (💡 in the top bar): glowing cards and short labels show which powers you can use right now, and a coach line explains the card you face. Switch them off once you know the cards.</p>
   <p>Leaving yourself with 1 card? Tap <b>Call “Sundowner!”</b> before you attack, or risk drawing 2. Catch a computer player who forgets.</p>
   ${FAMS.map(([t,who,d,ks])=>`<h3>${t}</h3>${d?`<p>${d}</p>`:''}<div class="cards-grid">${ks.map(k=>cardHTML(k+'#x','lg')).join('')}</div>`).join('')}
-  <h3>Other rules</h3><ul><li>Only Rangers left in your attack phase? Lay one down on patrol: your turn ends, and if it was your last card you go out.</li><li>Hand limit is 15 cards.</li><li>Backup clock: if the Bush runs out twice in one round, the round ends. The player with the lowest hand scores 0 (if tied, the one with fewer cards), the others score their hands.</li><li>Pass and play: 2 to 6 people share one phone, with or without computer players. Between turns a screen asks for the phone to be passed, so nobody sees another hand. Forget “Sundowner!” and the next player can catch you.</li><li>Scoring: count values in hand. Ranger 5; Drought, Storm and Malaria 10 each.</li><li>From round 2, the highest scorer starts and is dealt 3 cards fewer, to help them catch up.</li></ul>
+  <h3>Other rules</h3><ul><li>Only Rangers left when it's your turn to attack? Lay them all down on patrol together, and you go out.</li><li>Hand limit is 15 cards.</li><li>Backup clock: if the Bush runs out twice in one round, the round ends. The player with the lowest hand scores 0 (if tied, the one with fewer cards), the others score their hands.</li><li>Pass and play: 2 to 6 people share one phone, with or without computer players. Between turns a screen asks for the phone to be passed, so nobody sees another hand. Forget “Sundowner!” and the next player can catch you.</li><li>Scoring: count values in hand. Ranger 5; Drought, Storm and Malaria 10 each.</li><li>From round 2, the highest scorer starts and is dealt 3 cards fewer, to help them catch up.</li></ul>
   <p class="note" style="margin-top:14px">Rules version 4.0 joins the November 2025 rules (v2.2: the animal list, groups, territories, the Great Migration, the disaster triangle) to the tested phone-game engine (version 3.0: defending, herds, scavengers, Rangers, scoring). The deck mix and the new powers were balance-tested in thousands of simulated games. This game uses ${deckTotal(S?.deck||deckCfg)} cards; set your real pack under Deck on the start screen.</p>
   <button class="btn" data-close style="width:100%;margin-top:16px">Back to the game</button>`;
 }
@@ -925,9 +924,40 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);
 else{let d=window.claude?.hot?.data;if(!d){try{d=JSON.parse(localStorage.getItem('ss-save')||'null')}catch(e){}}start(d||{})}
 }
 </script>
+<style>
+#upd{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;background:#f0b64a;color:#1b130c;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);font-weight:700;font-size:15px}
+#upd[hidden]{display:none}#upd span{flex:1}#upd button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer}
+#upd .go{background:#1b130c;color:#f0b64a}#upd .later{background:transparent;color:#1b130c;text-decoration:underline}
+#updRow{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#updRow small{opacity:.75;flex:1;min-width:140px}
+</style>
+<div id="upd" role="status" hidden><span>A new version of Survival Safari is ready.</span><button class="go" id="updGo">Update</button><button class="later" id="updLater">Later</button></div>
 <script>
 // Offline play: once loaded over https, the game keeps working without a connection.
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+const SS_VER='904014daee',SS_BUILT='21 December 2026',SW_OK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
+if(SW_OK)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Updates: compare with version.json on the server (never cached). Updating keeps a saved game: it resumes after the reload.
+let updLater=false;
+async function latestVer(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return (await r.json()).v}
+async function applyUpdate(){
+  const b=document.getElementById('updGo');if(b){b.disabled=true;b.textContent='Updating…'}
+  // The new service worker installs (and saves the new files for offline play) before the reload.
+  try{if(SW_OK){const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();const w=reg.installing||reg.waiting;
+    if(w&&w.state!=='activated')await new Promise(ok=>{const t=setTimeout(ok,4000);w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(t);ok()}})})}}}catch(e){}
+  location.reload();
+}
+async function autoCheck(){if(updLater||!navigator.onLine)return;try{if(await latestVer()!==SS_VER)document.getElementById('upd').hidden=false}catch(e){}}
+document.getElementById('updGo').onclick=applyUpdate;
+document.getElementById('updLater').onclick=()=>{updLater=true;document.getElementById('upd').hidden=true};
+addEventListener('load',()=>setTimeout(autoCheck,1500));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoCheck()});
+setInterval(autoCheck,30*60*1000);
+// A "Check for updates" button on the start screen.
+function addUpdRow(){const sh=document.getElementById('sheet');if(!sh||!document.getElementById('startBtn')||document.getElementById('updRow'))return;
+  const d=document.createElement('div');d.id='updRow';d.innerHTML='<button class="btn alt" id="updCheck" type="button">Check for updates</button><small id="updMsg">Version of '+SS_BUILT+'</small>';
+  sh.appendChild(d);document.getElementById('updCheck').onclick=async()=>{const m=document.getElementById('updMsg');m.textContent='Checking…';
+    try{const v=await latestVer();if(v===SS_VER)m.textContent='You have the latest version ('+SS_BUILT+').';else{m.textContent='New version found. Updating…';applyUpdate()}}
+    catch(e){m.textContent='Could not check: no connection?'}}}
+new MutationObserver(addUpdRow).observe(document.getElementById('sheet'),{childList:true});addUpdRow();
 </script>
 </body>
 </html>
