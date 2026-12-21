@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Survival Safari: a savanna card game for 2 to 6 players. Defend, reinforce, attack. Play against the computer or pass one phone around.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1b130c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Safari">
+<meta property="og:title" content="Survival Safari">
+<meta property="og:description" content="A savanna card game for 2 to 6 players. Play on your phone against the computer, or pass one phone around.">
+<title>Survival Safari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b130c;--sun:#d8742a;--gold:#f0b64a;--ink:#f7ecd6;--soft:#d9c4a0;--cream:#fbf3e1;--panel:rgba(255,236,200,.07);--line:rgba(240,182,74,.35);
+--animal:#5a7d3a;--big5:#4a5560;--scav:#8a5a2b;--pred:#a8322d;--ranger:#2f5d8a;--drought:#c46a1b;--malaria:#6b7a1f;--storm:#4b4f8a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(ellipse 130% 60% at 50% 100%,#b8561c 0%,#6d2e12 30%,#26170d 64%,var(--bg) 100%) fixed;
+ padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,.disp{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.3px;line-height:1.05;margin:0}
+#app{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px 0;gap:8px}
+#mid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;margin-inline:-4px;padding-inline:4px;scrollbar-width:thin}
+header{display:flex;align-items:center;gap:10px}
+header h1{font-size:24px;color:var(--gold);flex:1}
+.ghost{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
+.btn{border:0;border-radius:14px;min-height:50px;padding:0 18px;font-weight:800;font-size:17px;background:var(--gold);color:#2a1a0c}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#e8664f;color:#fff}
+/* opponents */
+#opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.opp{background:var(--panel);border:2px solid transparent;border-radius:14px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.opp.on{border-color:var(--gold);background:rgba(240,182,74,.16)}
+.opp .av{font-size:22px;line-height:1}
+.opp .nm{font-weight:800;font-size:14px}
+.opp .meta{font-size:13px;color:var(--soft)}
+.backs{display:flex;height:16px;margin-top:2px}
+.backs i{width:11px;height:16px;border-radius:3px;margin-left:-5px;border:1px solid var(--gold);background:repeating-linear-gradient(45deg,#3d6b2a 0 3px,#335a24 3px 6px)}
+.backs i:first-child{margin-left:0}
+#opps.many{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:5px}#opps.many .backs{display:none}#opps.many .nm{font-size:12.5px}#opps.many .meta{font-size:12px}#opps.many .av{font-size:19px}
+.tag{position:absolute;top:-8px;right:-4px;background:#e8664f;color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:1px 6px}
+/* table */
+#table{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:rgba(0,0,0,.22);border-radius:20px;padding:10px 12px;border:1px solid var(--line)}
+.bush{width:64px;height:92px;border-radius:12px;border:3px solid var(--gold);background:repeating-linear-gradient(45deg,#3d6b2a 0 9px,#335a24 9px 18px);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lilita One';font-size:15px;text-align:center;line-height:1.1;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.bush b{font-size:22px;color:var(--gold)}
+.pilewrap{display:flex;gap:12px;align-items:center;position:relative}
+#top{position:relative;flex:none}
+.x2{position:absolute;right:-10px;bottom:-8px;background:#e8664f;color:#fff;font-family:'Lilita One';font-size:20px;border-radius:12px;padding:2px 9px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.status{font-size:15px}
+.status .big{font-family:'Lilita One';font-size:21px;color:var(--gold);display:block;line-height:1.1;margin-bottom:4px}
+.dir{font-size:13px;color:var(--soft);margin-top:4px}
+#log{font-size:13px;color:var(--soft);min-height:38px;padding:0 4px}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log div:last-child{color:var(--ink)}
+/* cards */
+.card{--c:var(--animal);position:relative;width:76px;height:108px;flex:none;border-radius:12px;border:4px solid var(--c);background:linear-gradient(180deg,var(--cream),#ecdab4);color:#2a1d12;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 3px 4px;box-shadow:0 6px 14px rgba(0,0,0,.4);transition:transform .15s}
+.card .cv{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.card .art{font-size:34px;line-height:1.1}
+.card .nm{font-weight:800;font-size:11.5px;line-height:1.05;text-align:center;margin-top:3px}
+.card .tp{font-size:9.5px;font-weight:800;color:#fff;background:var(--c);border-radius:6px;padding:2px 4px;margin-top:4px;text-align:center;line-height:1.1}
+.card.lg .tp{background:none;color:var(--c);padding:0;text-transform:uppercase;letter-spacing:.5px}
+.card .grp{position:absolute;top:3px;right:3px;font-size:13px;line-height:1}
+.card.lg .grp{font-size:17px;top:5px;right:5px}
+.terr{cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--ink);background:rgba(240,182,74,.16);border:1px solid var(--line);border-radius:8px;padding:0 5px;line-height:1.5}
+#info{font-size:13.5px;text-align:center;color:var(--soft);min-height:19px}
+.t-big5{--c:var(--big5)}.t-scav{--c:var(--scav)}.t-pred{--c:var(--pred)}.t-ranger{--c:var(--ranger)}.t-drought{--c:var(--drought)}.t-storm{--c:var(--storm)}.t-malaria{--c:var(--malaria)}
+.card.lg{width:104px;height:auto;min-height:142px;border-width:5px;padding-top:28px;padding-bottom:6px}
+.card.lg .cv{width:34px;height:34px;font-size:18px}
+.card.lg .art{font-size:44px}.card.lg .nm{font-size:16px}.card.lg .tp{font-size:11px}
+.card .rl{font-size:9.5px;text-align:center;line-height:1.15;margin-top:3px;color:#4a3826}
+.card.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--gold),0 10px 20px rgba(0,0,0,.5)}
+.card.dim{opacity:.45}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+/* hand */
+#handbox{flex:none;z-index:3;display:flex;flex-direction:column;gap:6px;margin-inline:-12px;padding:2px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(40,22,11,.96);border-top:1px solid var(--line)}
+.handhead{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--soft)}
+.handhead b{color:var(--ink);font-size:16px}
+#hand{display:flex;gap:6px;overflow-x:auto;padding:16px 2px 4px;scroll-snap-type:x proximity}
+#hand .card{scroll-snap-align:start}
+#hint{font-size:14px;min-height:21px;text-align:center}
+#hint.bad{color:#ff9c86}#hint.ok{color:#b6e08a}
+#actions{display:flex;gap:8px;flex-wrap:wrap}
+#actions{flex-wrap:nowrap}#actions .btn small{display:block;font-size:12.5px;font-weight:700;opacity:.85}#actions .btn{flex:1 1 0;padding:0 8px;line-height:1.1}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(15,9,5,.82);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:env(safe-area-inset-top) 0 0}
+.sheet{background:#2a1b10;border-top:3px solid var(--gold);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92dvh;overflow:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:30px;color:var(--gold);margin-bottom:12px}
+.sheet h3{font-family:'Lilita One';font-weight:400;font-size:20px;margin:18px 0 6px;color:var(--gold)}
+.sheet p,.sheet li{font-size:15.5px}
+.sheet ul{padding-left:20px;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:800;font-size:17px;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a0c;border-color:var(--gold)}
+.field{margin:14px 0}
+.field label{display:block;font-weight:800;margin-bottom:6px}
+.deckrow{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}.deckrow .e{font-size:24px;width:32px;text-align:center}.deckrow .dn{flex:1;font-weight:700}
+.step{display:flex;align-items:center;gap:10px}.step b{min-width:24px;text-align:center;font-size:18px}.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px;font-weight:800}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:10px;justify-items:center;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--gold);font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--soft)}
+.hero{text-align:center;padding:20px 0 6px}
+.hero .disp{font-size:46px;color:var(--gold)}
+.fan{display:flex;justify-content:center;margin:18px 0 26px}
+.fan .card{margin:0 -12px}
+.fan .card:nth-child(1){transform:rotate(-14deg) translateY(10px)}.fan .card:nth-child(2){transform:rotate(-7deg) translateY(2px)}
+.fan .card:nth-child(4){transform:rotate(7deg) translateY(2px)}.fan .card:nth-child(5){transform:rotate(14deg) translateY(10px)}
+#catch{width:100%;min-height:44px;margin-top:4px;font-size:16px}
+/* learning cues */
+.card .cue{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:#2a1a0c;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 6px;box-shadow:0 3px 8px rgba(0,0,0,.45);z-index:1;line-height:1.35}
+.card .cue.no{background:#e8664f;color:#fff}
+.card.glow{box-shadow:0 0 0 3px rgba(240,182,74,.85),0 0 18px rgba(240,182,74,.55)}
+.card.glow.sel{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(240,182,74,.8)}
+body.cues #hand{padding-top:22px}
+body.cues #log{min-height:19px}
+body.cues #info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.lg.nr{width:94px;min-height:0;padding-top:26px}.card.lg.nr .art{font-size:38px}
+body.cues #table{padding:8px 10px;row-gap:8px}
+body.cues .opp{padding:3px 6px}
+#cue{grid-column:1/-1;background:rgba(240,182,74,.13);border-left:4px solid var(--gold);border-radius:12px;padding:7px 11px;font-size:14px;line-height:1.35}
+#cue b{color:var(--gold)}
+#log div.pw{color:var(--gold)}
+#cueBtn{min-width:44px;padding:0 10px;font-size:19px}
+#cueBtn[aria-pressed=false]{opacity:.5;filter:grayscale(1)}
+@media (max-width:400px){header{gap:6px}header h1{font-size:19px;white-space:nowrap}header .ghost{padding:0 9px}}
+@media (max-width:360px){#opps{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:5px}#opps .backs{display:none}#opps .nm{font-size:12.5px}#opps .meta{font-size:12px}#opps .av{font-size:19px}.opp{padding:3px 4px}header h1{font-size:16px;overflow:hidden;text-overflow:ellipsis}header{gap:5px}header .ghost{padding:0 7px;font-size:15px}#cueBtn{min-width:38px}.card .art{font-size:30px}}
+/* pass-and-play */
+.pass{position:fixed;inset:0;z-index:8;background:radial-gradient(ellipse 120% 70% at 50% 100%,#7a3415 0%,#26170d 60%,#140d08 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.pass .av{font-size:64px;line-height:1}.pass .disp{font-size:38px;color:var(--gold)}.pass p{margin:0;color:var(--soft);max-width:340px}
+.pass .btn{min-width:240px}
+.card.back{padding:0;background:repeating-linear-gradient(45deg,#3d6b2a 0 9px,#335a24 9px 18px);border-color:var(--gold)}
+.ex{background:rgba(0,0,0,.28);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:8px 11px;font-size:14px;line-height:1.35}
+.ex .it+.it{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+.ex .hd{font-weight:800}.ex .hd .av{margin-right:4px}
+.ex .why{color:var(--soft)}.ex .why b{color:var(--gold)}
+.ex ul{margin:3px 0 0;padding-left:18px;color:var(--gold);font-size:13.5px}
+.ex .exb{display:flex;gap:8px;margin-top:8px}.ex .exb .btn{flex:1;min-height:44px;font-size:15.5px}
+.pass .ex{text-align:left;max-width:380px;width:100%;max-height:42dvh;overflow:auto}.pass .ex .av{font-size:inherit;line-height:inherit}
+.names{display:grid;gap:8px}.names input{font:inherit;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Survival Safari</h1><button class="ghost" id="cueBtn" aria-pressed="true" aria-label="Learning cues" title="Learning cues">💡</button><button class="ghost" id="rulesBtn">Rules</button><button class="ghost" id="menuBtn">New game</button></header>
+  <div id="mid">
+  <div id="opps"></div>
+  <div id="table">
+    <div class="bush" id="bush"></div>
+    <div class="pilewrap"><div id="top"></div><div class="status" id="status"></div></div>
+    <div id="cue" hidden></div>
+  </div>
+  <div id="ex" class="ex" hidden aria-live="polite"></div>
+  <div id="log"></div>
+  </div>
+  <div id="handbox">
+    <button class="btn warn" id="catch" hidden>Catch! No &ldquo;Sundowner!&rdquo;</button>
+    <div class="handhead"><b id="handTitle">Your hand</b><span id="myScore"></span></div>
+    <div id="hand"></div>
+    <div id="info"></div>
+    <div id="hint"></div>
+    <div id="actions"></div>
+  </div>
+</div>
+<div class="pass" id="pass" hidden></div>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+// ---------- cards ----------
+// Powers come in families: Herd, Big Five, Scavengers, plus a few loners.
+// prov:1 marks a count value that is not in the printed rulebook.
+const SCAV_R='Scavenge: after a Lion, Leopard or Cheetah attack ends, drop it on the pile out of turn';
+const K={
+ impala:{n:'Impala',c:1,t:'animal',e:'🦌',herd:1,bolt:1,kw:'Herd · Bolt',r:'Herd. Bolt: instead of defending, discard it and draw just 1'},
+ kudu:{n:'Kudu',c:2,t:'animal',e:'🦌',herd:1,kw:'Herd',r:'Herd: attack together with any other Herd animal; their counts add'},
+ nyala:{n:'Nyala',c:1,t:'animal',e:'🦌',herd:1,kw:'Herd',r:'Herd: attack together with any other Herd animal; their counts add'},
+ bushbuck:{n:'Bushbuck',c:1,t:'animal',e:'🦌',herd:1,bolt:1,kw:'Herd · Bolt',r:'Herd. Bolt: instead of defending, discard it and draw just 1'},
+ eland:{n:'Eland',c:2,t:'animal',e:'🐂',herd:1,kw:'Herd · No Jackal',r:"Herd. A Jackal can't defend it"},
+ wildebeest:{n:'Wildebeest',c:3,t:'animal',e:'🐃',herd:1,kw:'Herd',r:'Herd: attack together with any other Herd animal; their counts add'},
+ fisheagle:{n:'Fish Eagle',c:2,t:'animal',e:'🦅',fly:1,flyMax:6,kw:'Flies ≤6',r:'Defending: escapes any animal attack up to count 6, except a Crocodile. The pick-up still applies'},
+ bateleur:{n:'Bateleur',c:1,t:'animal',e:'🦅',fly:1,prov:1,kw:'Flies away',r:'Defending: escapes any animal attack except a Crocodile. The pick-up still applies'},
+ baboon:{n:'Baboon',c:3,t:'animal',e:'🐒',mischief:1,kw:'Mischief',r:'Attacking: also hand the defender 1 animal from your hand'},
+ mamba:{n:'Black Mamba',c:3,t:'animal',e:'🐍',venom:1,kw:'Venom',r:'Venom: on its own, beats any animal attack up to count 8, except an Elephant, Rhino or Buffalo'},
+ python:{n:'Python',c:3,t:'animal',e:'🐍',squeeze:1,kw:'Squeeze',r:"Whoever beats it can't attack. The next player gets a free turn"},
+ giraffe:{n:'Giraffe',c:4,t:'animal',e:'🦒',lookout:1,kw:'Lookout',r:'Defend with it, then choose which way you attack'},
+ hippo:{n:'Hippo',c:5,t:'animal',e:'🦛',firm:1,kw:'Stands firm',r:'Stands firm: beats a Lion, Leopard or Cheetah on its own'},
+ croc:{n:'Crocodile',c:7,t:'animal',e:'🐊',ambush:1,kw:'Ambush',r:"No escape: Bateleur and Impala Bolt don't work against it"},
+ buffalo:{n:'Buffalo',c:7,t:'big5',e:'🐃',firm:1,kw:'Stands firm',r:'Big Five. Stands firm: beats a Lion, Leopard or Cheetah on its own'},
+ rhino:{n:'Rhino',c:8,t:'big5',e:'🦏',protect:1,kw:'Protected',r:'Big Five. Protected: only a defence that includes a Ranger can beat it. The Bateleur can still fly away'},
+ elephant:{n:'Elephant',c:6,t:'big5',e:'🐘',pick:2,prov:1,kw:'Trample',r:'Big Five. Trample: whoever beats it picks up 2'},
+ lion:{n:'Lion',c:6,t:'pred',e:'🦁',prov:1,kw:'Predator',r:"Big Five. Scavengers can't defend it, but rush in afterwards"},
+ leopard:{n:'Leopard',c:5,t:'pred',e:'🐆',prov:1,kw:'Predator',r:"Big Five. Scavengers can't defend it, but rush in afterwards"},
+ cheetah:{n:'Cheetah',c:4,t:'pred',e:'🐆',sprint:1,kw:'Predator · Sprint',r:"Sprint: retreating from it draws 3, not 2. Scavengers can't defend it, but rush in afterwards"},
+ jackal:{n:'Jackal',c:3,t:'scav',e:'🦊',kw:'Scavenge',r:SCAV_R+". Can't defend an Eland"},
+ hyena:{n:'Hyena',c:3,t:'scav',e:'🐺',prov:1,kw:'Scavenge',r:SCAV_R},
+ wilddog:{n:'Wild Dog',c:3,t:'scav',e:'🐕',prov:1,kw:'Scavenge',r:SCAV_R},
+ vulture:{n:'Vulture',c:2,t:'scav',e:'🪶',prov:1,kw:'Scavenge',r:SCAV_R},
+ ranger:{n:'Ranger',c:5,t:'ranger',e:'🛡️',kw:'Defence only',r:"Add to a defence: cancels the attacker's powers and pick-up, reverses play"},
+ drought:{n:'Drought',c:10,t:'drought',e:'☀️',kw:'Beats Malaria',r:'Disaster. Beat it with a Ranger + 5, or a Storm. Defending: dries out Malaria'},
+ storm:{n:'Storm',c:10,t:'storm',e:'⛈️',kw:'Beats Drought',r:'Disaster. Beat it with a Ranger + 5, or Malaria. Defending: breaks a Drought'},
+ malaria:{n:'Malaria',c:10,t:'malaria',e:'🦟',kw:'Beats Storm',r:'Disaster. Beat it with a Ranger + 5, or a Drought. Defending: follows a Storm'}
+};
+// Tunable rules. The offline balance tests try different values; these are the chosen ones.
+let RULES={chain:false,disDraw:1,disNeed:5,triad:true,herdMix:true,firstExtra:0,leaderFewer:3,spreadMax:1,counterDraw:3,patrol:true,terr:2,terrAir:0,terrAll:1,migr:1,clock:2,sprint:3,venomMax:8};
+// Groups (from the v2.2 rules) and the territory tile that rewards each one.
+const CAT={impala:'prey',nyala:'prey',bushbuck:'prey',kudu:'prey',eland:'prey',wildebeest:'prey',lion:'pred',leopard:'pred',cheetah:'pred',hyena:'pred',wilddog:'pred',jackal:'pred',elephant:'heavy',rhino:'heavy',buffalo:'heavy',hippo:'heavy',croc:'heavy',giraffe:'heavy',baboon:'opp',mamba:'opp',python:'opp',vulture:'opp',bateleur:'air',fisheagle:'air'};
+const GRP={prey:['Herd','💧'],pred:['Hunter','🌾'],heavy:['Heavyweight','🌊'],opp:['Trickster','🌳'],air:['Flyer','⛰️']};
+const TERRS=[['Savanna','pred','🌾'],['River','heavy','🌊'],['Forest','opp','🌳'],['Mountains','air','⛰️'],['Watering Hole','prey','💧'],['Domestic','all','🏡']];
+const terrOf=i=>S&&S.players[i]&&S.players[i].terr;
+const terrText=t=>t[1]==='all'?`+${RULES.terrAll} to any defence with an animal`:`+${RULES.terr+(t[1]==='air'?RULES.terrAir:0)} when your defence includes a ${GRP[t[1]][0]} ${GRP[t[1]][1]}`;
+function terrBonus(i,an){const t=terrOf(i);if(!RULES.terr||!t||!an.length)return 0;
+  if(t[1]==='all')return RULES.terrAll;return an.some(id=>CAT[kk(id)]===t[1])?RULES.terr+(t[1]==='air'?RULES.terrAir:0):0}
+const retreatDraw=()=>{const a=C(S.att.id);return isDisT(a.t)&&!S.att.opening?RULES.disDraw:(a.sprint&&!S.att.opening?RULES.sprint:2)};
+const BEATEN_BY={drought:'storm',storm:'malaria',malaria:'drought'};
+const VERB={storm:'breaks the Drought',malaria:'follows the Storm',drought:'dries out the Malaria'};
+const DIS=()=>RULES.triad?['drought','storm','malaria']:['drought'];
+const isDisT=t=>DIS().includes(t);
+const isDis=id=>isDisT(C(id).t);
+const isCounterCard=id=>isDis(id)||C(id).t==='storm';
+function applyRules(){
+  if(RULES.triad){K.storm.c=10;K.storm.kw='Beats Drought';K.storm.r='Disaster. Beat it with a Ranger + 5, or Malaria. Defending: breaks a Drought'}
+  else{K.storm.c=6;K.storm.kw='Breaks Drought';K.storm.r='Defending a Drought: its owner draws 3. Attacking: a count-6 attack'}
+}
+let DECK={impala:4,nyala:4,bushbuck:4,kudu:3,eland:3,wildebeest:3,lion:2,leopard:2,cheetah:1,hyena:1,wilddog:1,jackal:1,elephant:2,rhino:1,buffalo:1,hippo:1,croc:1,giraffe:1,baboon:1,mamba:1,python:1,vulture:1,fisheagle:1,bateleur:1,ranger:6,drought:2,storm:2,malaria:2}; // 54 cards
+let DEAL={2:10,3:10,4:9,5:7,6:6};
+function loadDeck(){const d={...DECK};try{const s=JSON.parse(localStorage.getItem('ss-deck-v4')||'{}');for(const k in d)if(Number.isInteger(s[k])&&s[k]>=0&&s[k]<=20)d[k]=s[k]}catch(e){}return d}
+function saveDeck(){try{localStorage.setItem('ss-deck-v4',JSON.stringify(deckCfg))}catch(e){}}
+let deckCfg=loadDeck();
+const deckTotal=d=>Object.values(d).reduce((a,b)=>a+b,0);
+const deckNeed=n=>(n+1)*DEAL[Math.min(n+1,6)]+10;
+const HUM_AV=['🧭','🎒','🔭','🗺️','⛺','🧢'];
+const BOTS=[['Thandi','🦓'],['Pieter','🐘'],['Lerato','🦒'],['Sipho','🦏'],['Anika','🦁']];
+const TYPE={animal:'Animal',big5:'Big Five',scav:'Scavenger',pred:'Big Five predator',ranger:'Ranger',drought:'Disaster',storm:'Disaster',malaria:'Disaster'};
+const HAND_CAP=15;
+const RULES_VER=4;  // saved games from older rule versions are not restored
+let ST=null; // statistics hook, used only by offline balance tests
+
+const $=id=>document.getElementById(id);
+const kk=id=>id.split('#')[0];
+const C=id=>K[kk(id)];
+const isAnimal=id=>['animal','big5','pred','scav'].includes(C(id).t);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sortHand=h=>h.sort((a,b)=>C(a).c-C(b).c||kk(a).localeCompare(kk(b)));
+
+let S=null, sel=[], timer=null;
+let CUES=true;try{CUES=localStorage.getItem('ss-cues')!=='off'}catch(e){}
+function setCues(v){CUES=v;try{localStorage.setItem('ss-cues',v?'on':'off')}catch(e){}}
+// Computer turns: 'explain' pauses after each computer player with a plain explanation; 'watch' plays on; 'fast' plays quickly.
+let PACE='explain';try{const v=localStorage.getItem('ss-pace');if(['explain','watch','fast'].includes(v))PACE=v}catch(e){}
+function setPace(v){PACE=v;try{localStorage.setItem('ss-pace',v)}catch(e){}}
+
+function cardHTML(id,cls='',cue=null){
+  const d=C(id);if(cue)cls+=cue.no?'':' glow';
+  return `<button class="card t-${d.t} ${cls}" data-id="${id}" aria-label="${esc(d.n)}, count ${d.t==='ranger'?'none':d.c}${CAT[kk(id)]?', '+GRP[CAT[kk(id)]][0]:''}, ${esc(d.r)}">
+   <span class="cv">${d.t==='ranger'?'R':d.c}</span><span class="art">${d.e}</span><span class="nm">${esc(d.n)}</span>${CAT[kk(id)]?`<span class="grp" aria-hidden="true">${GRP[CAT[kk(id)]][1]}</span>`:''}<span class="tp">${esc(cls.includes('lg')?(CAT[kk(id)]?GRP[CAT[kk(id)]][0]+(d.t==='big5'||kk(id)==='lion'||kk(id)==='leopard'?' · Big Five':''):TYPE[d.t]):d.kw)}</span>${cls.includes('lg')&&!cls.includes('nr')?`<span class="rl">${esc(d.r)}</span>`:''}${cue?`<span class="cue${cue.no?' no':''}">${esc(cue.t)}</span>`:''}</button>`;
+}
+
+// ---------- game state ----------
+// pp = pass-and-play: {names:[...]} for the people sharing this phone; nOpp computer players join them.
+function newGame(nOpp,target,pp){
+  const players=pp?pp.names.map((n,k)=>({name:n,av:HUM_AV[k%HUM_AV.length],bot:false,score:0,hand:[]}))
+                  :[{name:'You',av:'🧭',bot:false,score:0,hand:[]}];
+  shuffle(BOTS.slice()).slice(0,nOpp).forEach(([n,a])=>players.push({name:n,av:a,bot:true,score:0,hand:[]}));
+  S={players,target,start:target,floor:Math.round(target*5/7),round:0,log:[],deck:{...deckCfg},starter:Math.floor(Math.random()*players.length),pp:!!pp,view:0,hide:!!pp,ver:RULES_VER,exq:[],skip:false};
+  if(RULES.terr){const t=shuffle(TERRS.slice());S.players.forEach((p,k)=>p.terr=t[k%t.length])}
+  startRound();
+}
+function startRound(){
+  const n=S.players.length;
+  S.round++;
+  if(S.round>1){let hi=-1;S.players.forEach((p,i)=>{if(p.score>hi){hi=p.score;S.starter=i}})}
+  const deck=[];
+  const D=S.deck||DECK;
+  for(const k in D)for(let i=0;i<D[k];i++)deck.push(k+'#'+i);
+  S.bush=shuffle(deck);S.pile=[];S.reshuf=0;S.clockEnd=false;
+  // Catch-up: from round 2, the highest scorer is dealt RULES.leaderFewer cards fewer (they also start).
+  S.players.forEach((p,i)=>{p.hand=sortHand(S.bush.splice(0,DEAL[Math.min(n,6)]-(S.round>1&&i===S.starter?RULES.leaderFewer:0)+(S.round===1&&i===S.starter?RULES.firstExtra:0)))});
+  let top=S.bush.pop(),guard=0;
+  while(['ranger','drought','storm','malaria'].includes(C(top).t)&&guard++<20){S.bush.splice(Math.floor(S.bush.length/2),0,top);top=S.bush.pop()}
+  S.pile.push(top);
+  S.att={id:top,ids:[top],c:C(top).c,owner:-1,opening:true};
+  Object.assign(S,{drought:null,dir:1,cur:S.starter,phase:'defend',free:false,called:false,catchable:-1,lookout:false,scav:null,seen:false,exq:[],exWait:false});
+  log(`Round ${S.round}. ${who(S.cur)} ${YOU(S.cur)?'go':'goes'} first and must beat the opening ${C(top).n}.`);
+  sel=[];go();
+}
+const N=()=>S.players.length;
+const nxt=i=>(i+S.dir+N())%N();
+const who=i=>S.players[i].name;
+const YOU=i=>!S.pp&&i===0;           // solo game: player 0 is "You"
+const ME=()=>S.pp?S.view:0;           // whose hand this screen shows
+const attC=()=>S.att.c??C(S.att.id).c;
+function log(s){S.log.push(s);S.logN=(S.logN||0)+1;if(S.log.length>40)S.log.shift();ST&&ST.tally(s)}
+function draw(i,n){
+  const p=S.players[i];let got=0;
+  for(let j=0;j<n;j++){
+    if(p.hand.length>=HAND_CAP)break;
+    if(!S.bush.length){const top=S.pile.pop();S.bush=shuffle(S.pile);S.pile=[top];if(S.bush.length)log('The Bush ran out, so the discard pile was reshuffled.');S.reshuf++;if(RULES.clock&&S.reshuf>=RULES.clock)S.clockEnd=true}
+    if(!S.bush.length)break;
+    p.hand.push(S.bush.pop());got++;
+  }
+  sortHand(p.hand);return got;
+}
+
+// ---------- rules ----------
+function check(ids){
+  const a=C(S.att.id),ac=attC(),an=ids.filter(isAnimal),r=ids.filter(id=>C(id).t==='ranger').length;
+  if(!ids.length)return{ok:false,msg:''};
+  if(r>1)return{ok:false,msg:'Only one Ranger per defence.'};
+  if(an.length>2)return{ok:false,msg:'At most 2 animals per defence.'};
+  const sum=an.reduce((t,id)=>t+C(id).c,0),dc=ids.filter(isCounterCard);
+  if(isDisT(a.t)){
+    const ctr=BEATEN_BY[a.t];
+    if(dc.length===1&&ids.length===1&&C(dc[0]).t===ctr)return{ok:true,msg:`The ${K[ctr].n} ${VERB[ctr]}.`};
+    if(dc.length)return{ok:false,msg:`Only ${K[ctr].n==='Malaria'?'Malaria':'a '+K[ctr].n}, played on its own, beats a ${a.n}.`};
+    if(!r)return{ok:false,msg:`A ${a.n} needs a Ranger plus animals totalling ${RULES.disNeed}, or ${K[ctr].n==='Malaria'?'Malaria':'a '+K[ctr].n}.`};
+    if(!an.length)return{ok:false,msg:'Add 1 or 2 animals to the Ranger.'};
+    return{ok:sum>=RULES.disNeed,msg:`${sum} of ${RULES.disNeed} needed, with a Ranger.`};
+  }
+  if(dc.length)return{ok:false,msg:'Disaster cards only defend against the disaster they beat.'};
+  if(!an.length)return{ok:false,msg:'A Ranger must be played with an animal.'};
+  const fly=an.some(id=>C(id).fly&&(!C(id).flyMax||ac<=C(id).flyMax)),firm=an.find(id=>C(id).firm);
+  if(an.length===1&&!r&&C(an[0]).venom&&a.t!=='big5'&&ac<=RULES.venomMax)return{ok:true,msg:`Venom: the Black Mamba beats the ${a.n}.`};
+  if(fly&&(!a.ambush||r))return{ok:true,msg:`The ${C(an.find(id=>C(id).fly)).n} flies away.`+(a.pick&&!r?' The pick-up still applies.':'')};
+  if(a.t==='pred'&&firm)return{ok:true,msg:`The ${C(firm).n} stands firm against the ${a.n}.`};
+  if(a.protect&&!r)return{ok:false,msg:`The ${a.n} is protected: you need a Ranger in your defence.`};
+  if(!r){
+    if((S.att.ids||[S.att.id]).some(x=>kk(x)==='eland')&&an.some(id=>kk(id)==='jackal'))return{ok:false,msg:"A Jackal can't defend an Eland without a Ranger."};
+    if(a.t==='pred'&&an.some(id=>C(id).t==='scav'))return{ok:false,msg:`Scavengers can't defend a ${a.n}. They rush in afterwards.`};
+  }
+  const amb=a.ambush&&fly&&!r?' Ambush: no flying away.':'';
+  const tb=terrBonus(S.cur,an),tt=terrOf(S.cur);
+  return{ok:sum+tb>=ac,msg:`${sum+tb} of ${ac} needed.${tb?` ${tt[2]} ${tt[0]} +${tb}.`:''}${amb}`};
+}
+const canBolt=i=>S.phase==='defend'&&S.players[i].hand.some(id=>C(id).bolt)&&!isDisT(C(S.att.id).t)&&!C(S.att.id).ambush;
+
+function defend(i,ids){
+  const p=S.players[i],a=C(S.att.id);
+  p.hand=p.hand.filter(id=>!ids.includes(id));S.pile.push(...ids);
+  const ranger=ids.some(id=>C(id).t==='ranger');
+  log(`${who(i)} beat the ${a.n} with ${ids.map(id=>C(id).n).join(' + ')}.`);
+  {const an=ids.filter(isAnimal),sum=an.reduce((t,id)=>t+C(id).c,0),tb=isDisT(a.t)?0:terrBonus(i,an),tt=terrOf(i);
+   if(an.length===1&&ids.length===1&&C(an[0]).venom&&a.t!=='big5'&&sum<attC())log('Venom! The Black Mamba strikes first.');
+   else if(tb&&sum<attC()&&!an.some(id=>C(id).fly)&&!(a.t==='pred'&&an.some(id=>C(id).firm)))log(`Territory: ${tt[2]} ${tt[0]} adds +${tb}.`)}
+  if(ranger&&N()>2){S.dir*=-1;log('The Ranger reversed the direction of play.')}
+  const ctrId=isDisT(a.t)?ids.find(id=>C(id).t===BEATEN_BY[a.t]):null;
+  if(ctrId&&RULES.chain&&!S.att.opening){
+    // Chain: the counter rolls on as a new disaster against the next player.
+    if(!p.hand.length){endRound(i);return}
+    S.att={id:ctrId,ids:[ctrId],c:C(ctrId).c,owner:i,opening:false};S.drought={spread:0};S.lookout=false;
+    log(`The ${C(ctrId).n} rolls on to ${YOU(nxt(i))?'you':who(nxt(i))}!`);
+    S.cur=nxt(i);S.phase='defend';S.free=false;return;
+  }
+  if(ctrId){const o=S.att.owner;if(o>=0){const g=draw(o,RULES.counterDraw);log(YOU(o)?`The ${a.n} turns back on you: you draw ${g}.`:`The ${a.n} turns back on ${who(o)}: they draw ${g}.`)}}
+  else if(!S.att.opening&&a.pick){
+    if(ranger)log('The Ranger cancels the trample.');
+    else{const g=draw(i,a.pick);log(`Trample: ${who(i)} ${YOU(i)?'pick':'picks'} up ${g}.`)}
+  }
+  if(!p.hand.length){draw(i,1);log(`${who(i)} used their last card, so they draw 1.`)}
+  S.drought=null;
+  S.lookout=N()>2&&ids.some(id=>C(id).lookout);
+  if(a.squeeze&&!S.att.opening&&!ranger){log(`Squeeze: ${who(i)} can't attack.`);after(i,{i:nxt(i),free:true})}
+  else after(i,{i,free:false});
+}
+function retreat(i){
+  const a=C(S.att.id),sp=a.sprint&&!S.att.opening,g=draw(i,retreatDraw());if(sp)log(`Sprint: the Cheetah is fast, so ${who(i)} ${YOU(i)?'draw':'draws'} ${RULES.sprint}.`);
+  log(`${who(i)} ${YOU(i)?'retreat':'retreats'} and ${YOU(i)?'draw':'draws'} ${g}.`);
+  const n=nxt(i);S.lookout=false;
+  if(isDisT(a.t)&&!S.att.opening){
+    S.drought=S.drought||{spread:0};S.drought.spread++;
+    if(S.drought.spread>=RULES.spreadMax||n===S.att.owner){log(`The ${a.n} passes.`);S.drought=null;startAttack(n,true);return}
+    log(`The ${a.n} spreads to ${YOU(n)?'you':who(n)}.`);S.cur=n;S.phase='defend';return;
+  }
+  after(i,{i:n,free:true});
+}
+function bolt(i){
+  const p=S.players[i],id=p.hand.find(x=>C(x).bolt);
+  p.hand=p.hand.filter(x=>x!==id);S.pile.splice(S.pile.length-1,0,id);
+  const g=draw(i,1);S.lookout=false;
+  log(`${who(i)} ${YOU(i)?'bolt':'bolts'} with ${C(id).n==='Impala'?'an Impala':'a '+C(id).n} and ${YOU(i)?'draw':'draws'} ${g}.`);
+  after(i,{i:nxt(i),free:true});
+}
+// After an attack is dealt with: a Lion or Leopard lets every scavenger rush in, then play continues.
+function after(d,cont){
+  if(C(S.att.id).t==='pred'){
+    const q=[];for(let k=1;k<=N();k++)q.push(((d+k*S.dir)%N()+N())%N());
+    S.scav={q,cont};runScav();
+  }else startAttack(cont.i,cont.free);
+}
+function runScav(){
+  while(S.scav.q.length){
+    const j=S.scav.q[0],p=S.players[j],sc=p.hand.filter(id=>C(id).t==='scav');
+    if(!sc.length){S.scav.q.shift();continue}
+    if(!p.bot){S.phase='scav';S.cur=j;return}
+    S.scav.q.shift();dropScav(j,sc[sc.length-1]);
+    if(S.phase==='roundEnd'||S.phase==='gameEnd'){S.scav=null;return}
+  }
+  const c=S.scav.cont;S.scav=null;startAttack(c.i,c.free);
+}
+function dropScav(j,id){
+  const p=S.players[j];
+  p.hand=p.hand.filter(x=>x!==id);S.pile.splice(S.pile.length-1,0,id);
+  log(`${who(j)} ${YOU(j)?'scavenge':'scavenges'} with a ${C(id).n}.`);
+  if(!p.hand.length)endRound(j);
+}
+function startAttack(i,free){
+  if(S.clockEnd){let lo=1e9,w=0;S.players.forEach((p,k)=>{const v=p.hand.reduce((t,id)=>t+C(id).c,0)*100+p.hand.length;if(v<lo){lo=v;w=k}});log(`The Bush ran out twice: the round ends. ${who(w)} ${YOU(w)?'have':'has'} the lowest hand.`);endRound(w,true);return}
+  const keep=!free&&S.lookout;
+  Object.assign(S,{cur:i,phase:'attack',free,called:false,lookout:keep});
+  if(free)log(`${who(i)} ${YOU(i)?'get':'gets'} a free turn.`);
+  const p=S.players[i];
+  if(!RULES.patrol&&!p.hand.some(id=>C(id).t!=='ranger')){draw(i,1);log(`${who(i)} had nothing to attack with and drew 1.`);if(!p.hand.some(id=>C(id).t!=='ranger')){startAttack(nxt(i),true)}return}
+  if(p.hand.length&&!p.hand.some(id=>C(id).t!=='ranger')){
+    // Only Rangers left: lay one down on patrol. It ends the turn, or the round if it was the last card.
+    const r=p.hand.find(id=>C(id).t==='ranger');p.hand=p.hand.filter(x=>x!==r);S.pile.splice(S.pile.length-1,0,r);
+    log(`${who(i)} ${YOU(i)?'lay':'lays'} a Ranger down on patrol.`);
+    if(!p.hand.length){endRound(i);return}
+    startAttack(nxt(i),true);
+  }
+}
+function legalAttack(ids){
+  if(ids.length===1)return C(ids[0]).t!=='ranger';
+  return ids.length===2&&C(ids[0]).herd&&C(ids[1]).herd&&(RULES.herdMix||kk(ids[0])===kk(ids[1]));
+}
+function attack(i,ids){
+  const p=S.players[i],d=C(ids[0]);
+  p.hand=p.hand.filter(x=>!ids.includes(x));S.pile.push(...ids);
+  const c=ids.reduce((t,x)=>t+C(x).c,0);
+  S.att={id:ids[0],ids,c,owner:i,opening:false};S.drought=isDisT(d.t)?{spread:0}:null;S.lookout=false;
+  if(RULES.migr&&isDisT(d.t)&&S.target>S.floor){S.target=Math.max(S.floor,S.target-RULES.migr);log(`The Great Migration moves closer: the game now ends at ${S.target}.`)}
+  log(ids.length===2?`Herd! ${who(i)} ${YOU(i)?'attack':'attacks'} with ${kk(ids[0])===kk(ids[1])?'2 '+d.n:d.n+' + '+C(ids[1]).n} (${c}).`:`${who(i)} ${YOU(i)?'attack':'attacks'} with ${d.n} (${c}).`);
+  if(d.mischief&&p.hand.length&&p.hand.some(isAnimal)){
+    if(p.bot){const g=p.hand.filter(isAnimal).sort((x,y)=>C(y).c-C(x).c)[0];give(i,g);return}
+    S.phase='mischief';return;
+  }
+  finishAttack(i);
+}
+function give(i,id){
+  const t=nxt(i),p=S.players[i];
+  p.hand=p.hand.filter(x=>x!==id);S.players[t].hand.push(id);sortHand(S.players[t].hand);
+  log(`Mischief: ${who(i)} ${YOU(i)?'hand':'hands'} ${YOU(t)?'you':who(t)} a ${C(id).n}.`);
+  finishAttack(i);
+}
+function finishAttack(i){
+  const p=S.players[i];
+  if(!p.hand.length){endRound(i);return}
+  if(p.hand.length===1){
+    if(p.bot){if(Math.random()<.85)log(`${who(i)}: “Sundowner!”`);else S.catchable=i}
+    else if(!S.called){
+      if(S.pp){S.catchable=i}   // the others at the table can catch them
+      else if(S.players.some(q=>q.bot)&&Math.random()<.75){const g=draw(i,2);log(`You forgot to call Sundowner! Caught: draw ${g}.`)}}
+    else log(`${YOU(i)?'You':who(i)}: “Sundowner!”`);
+  }
+  S.cur=nxt(i);S.phase='defend';S.free=false;
+}
+function endRound(w,clock){
+  const rows=S.players.map((p,i)=>{const pts=i===w?0:p.hand.reduce((t,id)=>t+C(id).c,0);p.score+=pts;return{i,pts,hand:p.hand.slice()}});
+  if(!clock)log(`${who(w)} went out!`);
+  S.result={w,rows,clock:!!clock};
+  S.phase=S.players.some(p=>p.score>=S.target)?'gameEnd':'roundEnd';
+}
+
+// ---------- computer players ----------
+function combos(hand){
+  const an=hand.filter(isAnimal),rg=hand.filter(id=>C(id).t==='ranger').slice(0,1),st=[...new Map(hand.filter(isCounterCard).map(id=>[kk(id),id])).values()];
+  const base=[];
+  an.forEach((a,x)=>{base.push([a]);an.slice(x+1).forEach(b=>base.push([a,b]))});
+  const out=[];base.forEach(c=>{out.push(c);if(rg.length)out.push([...c,rg[0]])});
+  st.forEach(x=>out.push([x]));
+  return out;
+}
+function botDefend(i){
+  const a=C(S.att.id),ac=attC();let best=null,bc=1e9;
+  const kinds=new Set();
+  for(const c of combos(S.players[i].hand)){
+    if(!check(c).ok)continue;
+    kinds.add(c.map(kk).sort().join('+'));
+    const an=c.filter(isAnimal),sum=an.reduce((t,id)=>t+C(id).c,0),hasR=c.some(id=>C(id).t==='ranger');
+    let cost=(hasR?6-(a.pick&&!S.att.opening?a.pick*2:0)-(a.squeeze?2:0):0)+Math.max(0,sum-ac)*.3-c.length*1.2;
+    if(c.some(id=>C(id).fly)&&ac<=3)cost+=3;
+    if(c.some(id=>C(id).firm&&C(id).t==='big5')&&a.t!=='pred')cost+=1;
+    if(c.some(isCounterCard))cost-=2;
+    if(c.length===1&&C(c[0]).venom&&ac>=5)cost-=1;
+    if(c.some(id=>C(id).t==='scav'))cost+=1.5;
+    if(cost<bc){bc=cost;best=c}
+  }
+  ST&&ST.def(kinds.size);
+  S._act=best?{k:'def',ids:best}:canBolt(i)?{k:'bolt'}:{k:'ret'};
+  if(best)defend(i,best);else if(canBolt(i))bolt(i);else retreat(i);
+}
+function botAttack(i){
+  const p=S.players[i],h=p.hand.filter(id=>C(id).t!=='ranger');
+  if(S.lookout){ // aim at the player with the fewest cards
+    const L=(i+1)%N(),R=(i-1+N())%N();
+    S.dir=S.players[L].hand.length<=S.players[R].hand.length?1:-1;
+    log(`Lookout: ${who(i)} ${YOU(i)?'turn':'turns'} to attack ${who(nxt(i))}.`);
+  }
+  const opts=h.map(id=>[id]);
+  const seen=new Set();
+  h.forEach((x,a)=>h.slice(a+1).forEach(y=>{const key=[kk(x),kk(y)].sort().join();if(legalAttack([x,y])&&!seen.has(key)){seen.add(key);opts.push([x,y])}}));
+  let best=opts[0],bs=-1e9;
+  for(const o of opts){
+    const d=C(o[0]);let s;
+    if(o.length===2)s=d.c+C(o[1]).c+3;
+    else if(isDis(o[0]))s=p.hand.length>2?14:9;
+    else if(d.t==='storm')s=5;
+    else s=d.c+(d.sprint?2:0)+(d.pick?4:0)+(d.protect?4:0)+(d.ambush?1:0)+(d.squeeze?3:0)+(d.mischief&&p.hand.filter(isAnimal).length>1?3:0)-(d.fly?4:0)-(d.bolt?1:0)-(d.t==='scav'?2:0)-(d.firm?1:0)+(d.t==='pred'?1:0);
+    s+=Math.random()*1.5;
+    if(s>bs){bs=s;best=o}
+  }
+  S._act={k:'att',ids:best,to:nxt(i)};
+  attack(i,best);
+}
+function botStep(){
+  timer=null;
+  if(!S||!['defend','attack'].includes(S.phase)||!S.players[S.cur].bot)return;
+  const c=S.catchable;S.catchable=-1;
+  if(S.pp&&c>=0&&!S.players[c].bot&&Math.random()<.75){const g=draw(c,2);log(`${who(S.cur)} caught ${who(c)}: no “Sundowner!” They draw ${g}.`)}
+  const i=S.cur,n0=S.logN||0,ctx={id:S.att.id,ids:(S.att.ids||[S.att.id]).slice(),c:attC(),owner:S.att.owner,opening:!!S.att.opening,dir:S.dir};
+  S._act=null;
+  if(S.phase==='defend')botDefend(i);else botAttack(i);
+  if(PACE==='explain'&&!S.skip){
+    const lines=S.log.slice(-Math.min((S.logN||0)-n0,S.log.length));
+    S.exq=S.exq||[];S.exq.push(explain(i,ctx,S._act,lines));if(S.exq.length>3)S.exq.shift();
+    // pause once this computer player is done (the next to act is someone else, or a person)
+    const more=['defend','attack'].includes(S.phase)&&S.cur===i&&S.players[i].bot;
+    S.exWait=!more;
+  }
+  go();
+}
+// ---------- plain-language explanations of computer moves ----------
+const nm=ids=>ids.map(id=>C(id).n).join(' + ');
+const whoS=i=>YOU(i)?'you':who(i);
+function explain(i,ctx,act,lines){
+  const a=C(ctx.id),ac=ctx.c,P=who(i),herdAtt=ctx.ids.length===2,attName=herdAtt?nm(ctx.ids)+' herd':a.n;
+  let hd='',why='';
+  const main=/ beat the | retreats? and| bolts? with| attacks? with|^Herd! /;
+  if(act&&act.k==='def'){
+    const ids=act.ids,an=ids.filter(isAnimal),sum=an.reduce((t,id)=>t+C(id).c,0),hasR=ids.some(id=>C(id).t==='ranger');
+    hd=`${P} beat the ${attName} (${ac}) with ${nm(ids)}.`;
+    const tb=isDisT(a.t)?0:terrBonus(i,an),tt=terrOf(i);
+    if(isDisT(a.t)&&ids.length===1&&C(ids[0]).t===BEATEN_BY[a.t])why=`<b>Disaster triangle:</b> ${C(ids[0]).n} beats ${a.n}${ctx.owner>=0&&!ctx.opening?`, so it turns back on ${esc(whoS(ctx.owner))}: draw ${RULES.counterDraw}`:''}.`;
+    else if(isDisT(a.t))why=`<b>Disaster:</b> a Ranger plus animals totalling ${RULES.disNeed} beats it. Here: ${sum}.`;
+    else if(an.length===1&&ids.length===1&&C(an[0]).venom&&a.t!=='big5'&&sum<ac)why=`<b>Venom:</b> on its own, the Black Mamba beats any animal attack up to ${RULES.venomMax}, except the Elephant, Rhino and Buffalo.`;
+    else if(an.some(id=>C(id).fly&&(!C(id).flyMax||ac<=C(id).flyMax))&&(!a.ambush||hasR))why=`<b>Flies away:</b> a flyer escapes instead of matching the count.`;
+    else if(a.t==='pred'&&an.some(id=>C(id).firm))why=`<b>Stands firm:</b> the ${C(an.find(id=>C(id).firm)).n} beats a predator on its own.`;
+    else why=an.length===1&&!tb?`<b>Count:</b> the ${C(an[0]).n} counts ${sum}, enough for ${ac}.`:`<b>Count:</b> ${an.map(id=>C(id).c).join(' + ')}${tb?` + ${tb} for ${tt[2]} ${tt[0]}`:''} = ${sum+tb}, enough for ${ac}.`;
+    if(!isDisT(a.t)&&an.length===2&&an.some(id=>C(id).c+tb>=ac))why+=` Using two cards empties the hand faster.`;
+    if(a.protect)why+=` A Rhino can only be beaten with a Ranger in the defence.`;
+    if(hasR)why+=` <b>Ranger:</b> cancels the attacker’s powers${N()>2?' and reverses play':''}.`;
+  }else if(act&&act.k==='ret'){
+    const dis=isDisT(a.t)&&!ctx.opening;
+    hd=`${P} didn’t defend against the ${attName} (${ac}).`;
+    why=dis?`<b>Retreat from a disaster:</b> draw just ${RULES.disDraw}. The disaster passes on.`
+      :`<b>Retreat:</b> draw ${a.sprint&&!ctx.opening?RULES.sprint+' (the Cheetah sprints)':2}, and the next player gets a free turn.`;
+  }else if(act&&act.k==='bolt'){
+    hd=`${P} bolted from the ${attName}.`;why=`<b>Bolt:</b> instead of defending, discard an Impala or Bushbuck and draw just 1. The next player gets a free turn.`;
+  }else if(act&&act.k==='att'){
+    const ids=act.ids,d=C(ids[0]),c=ids.reduce((t,x)=>t+C(x).c,0),tgt=S.phase==='defend'?S.cur:act.to;
+    hd=`${P} attacks ${whoS(tgt)} with ${nm(ids)} (${c}).`;
+    if(ids.length===2)why=`<b>Herd attack:</b> two Herd animals together, so the counts add.`;
+    else if(isDis(ids[0])){const k=K[BEATEN_BY[d.t]];why=`<b>Disaster:</b> only ${k.e} ${k.n} on its own, or a Ranger plus ${RULES.disNeed}, beats it.${RULES.migr?' The Great Migration moves 1 closer.':''}`}
+    else why=`<b>${esc(d.n)}:</b> ${esc(d.r)}.`;
+    if(YOU(tgt)&&S.phase==='defend')why+=isDis(ids[0])?` <b>Your move:</b> play ${K[BEATEN_BY[d.t]].n} on its own, or a Ranger plus ${RULES.disNeed}, or retreat and draw ${RULES.disDraw}.`:` <b>Your move:</b> find ${c} or more${a_bonus(tgt)}, or retreat.`;
+  }else{hd=lines[0]||`${P} played.`}
+  const extra=lines.filter(l=>!main.test(l)&&!/^Venom!|^Territory:/.test(l));
+  return {av:S.players[i].av,hd,why,extra};
+}
+function a_bonus(i){const t=terrOf(i);return t&&RULES.terr?` (your ${t[2]} ${t[0]} can add ${t[1]==='all'?RULES.terrAll:RULES.terr})`:''}
+function exHTML(btns){
+  if(!S||!S.exq||!S.exq.length)return '';
+  const botNext=['defend','attack'].includes(S.phase)&&S.players[S.cur].bot;
+  const items=S.exq.map(e=>`<div class="it"><div class="hd"><span class="av">${e.av}</span>${esc(e.hd)}</div><div class="why">${e.why}</div>${e.extra.length?`<ul>${e.extra.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div>`).join('');
+  const b=!btns||botNext?'':`<div class="exb"><button class="btn alt" data-ex="ok">Got it</button></div>`;
+  return items+b;
+}
+
+// ---------- flow + render ----------
+function go(){
+  if(S&&S.pp&&MYPH.includes(S.phase)&&!S.players[S.cur].bot&&S.cur!==S.view){S.view=S.cur;S.hide=true;sel=[]}
+  if(S&&S.skip&&(MYPH.includes(S.phase)&&!S.players[S.cur].bot||S.phase==='roundEnd'||S.phase==='gameEnd'))S.skip=false;
+  render();snap();
+  clearTimeout(timer);timer=null;
+  if(S&&['defend','attack'].includes(S.phase)&&S.players[S.cur].bot){
+    if(PACE==='explain'&&!S.skip&&S.exWait)return;   // waiting for Next
+    timer=setTimeout(botStep,S.skip?300:S.catchable>=0?2400:PACE==='fast'?450:PACE==='explain'?700:1100);
+  }
+}
+function snap(){try{if(window.claude?.hot)window.claude.hot.snapshot(()=>({S}));else if(S)localStorage.setItem('ss-save',JSON.stringify({S}));else localStorage.removeItem('ss-save')}catch(e){}}
+const MYPH=['defend','attack','scav','mischief'];
+
+// ---------- learning cues ----------
+// Card chips: which of your cards' powers matter right now. Coach line: what the attacking card does.
+function handCue(id){
+  if(!CUES||S.cur!==ME())return null;
+  const d=C(id),me=S.players[ME()].hand;
+  if(S.phase==='defend'){
+    const a=C(S.att.id),hasR=me.some(x=>C(x).t==='ranger');
+    if(isDisT(a.t)){
+      if(d.t===BEATEN_BY[a.t])return{t:'Counter!'};
+      if(d.t==='ranger')return{t:'Ranger + '+RULES.disNeed};
+      return null;
+    }
+    if(isDis(id))return null;
+    if(d.t==='ranger'){
+      if(a.protect)return{t:'Needed!'};
+      if(a.pick&&!S.att.opening)return{t:'Cancels pick-up'};
+      if(a.squeeze&&!S.att.opening)return{t:'Beats squeeze'};
+      return null;
+    }
+    if(d.venom&&a.t!=='big5'&&attC()<=RULES.venomMax)return{t:'Venom!'};
+    if(d.fly&&d.flyMax&&attC()>d.flyMax)return{t:'Too big to fly',no:1};
+    if(d.fly)return a.ambush&&!hasR?{t:'Ambushed',no:1}:{t:'Flies away'};
+    if(a.t==='pred'&&d.firm)return{t:'Stands firm'};
+    if(a.t==='pred'&&d.t==='scav')return{t:"Can't defend",no:1};
+    if(kk(id)==='jackal'&&(S.att.ids||[]).some(x=>kk(x)==='eland'))return{t:"Can't defend",no:1};
+    if(a.protect&&!hasR&&isAnimal(id))return{t:'Needs Ranger',no:1};
+    if(d.bolt&&canBolt(ME()))return{t:'Can bolt'};
+    if(d.lookout&&N()>2)return{t:'Lookout'};
+    const tt=terrOf(ME());if(isAnimal(id)&&tt&&RULES.terr&&(tt[1]==='all'||CAT[kk(id)]===tt[1]))return{t:`${tt[2]} +${terrBonus(ME(),[id])}`};
+    return null;
+  }
+  if(S.phase==='attack'){
+    if(d.t==='ranger')return null;
+    if(d.herd&&me.some(x=>x!==id&&legalAttack([id,x])))return{t:'Herd pair'};
+    if(isDis(id))return{t:'Disaster'};
+    if(d.pick)return{t:'Trample 2'};
+    if(d.protect)return{t:'Needs Ranger'};
+    if(d.ambush)return{t:'No escape'};
+    if(d.squeeze)return{t:'Squeeze'};
+    if(d.mischief)return{t:'Mischief'};
+    if(d.sprint)return{t:'Sprint'};
+    if(d.t==='pred')return{t:'Locks scavengers'};
+    return null;
+  }
+  if(S.phase==='scav'&&d.t==='scav')return{t:'Drop now!'};
+  if(S.phase==='mischief'&&isAnimal(id))return null;
+  return null;
+}
+function tableCue(){
+  if(!CUES)return '';
+  const a=C(S.att.id),op=S.att.opening,ac=attC(),you=S.cur===ME();
+  if(S.phase==='scav')return `<b>🦴 Scavengers rush in.</b> After a Lion, Leopard or Cheetah, anyone may drop one scavenger out of turn.`;
+  if(S.phase==='mischief')return `<b>🐒 Mischief.</b> Your Baboon makes the next player take one of your animals.`;
+  if(S.phase==='attack'){
+    if(!you)return '';
+    let t=`<b>Your attack.</b> Any card except a Ranger. Two Herd animals can attack together and their counts add.`;
+    if(S.lookout)t=`<b>🦒 Lookout.</b> Your Giraffe lets you turn and attack the other way first.`;
+    return t;
+  }
+  if(S.phase!=='defend')return '';
+  if(isDisT(a.t)){const c=K[BEATEN_BY[a.t]];return `<b>${a.e} ${esc(a.n)}: disaster.</b> Beat it with ${c.e} ${esc(c.n)} alone (whoever played it draws ${RULES.counterDraw}), or a 🛡️ Ranger + animals totalling ${RULES.disNeed}. Retreat: draw just ${RULES.disDraw}.`}
+  const p=[];
+  if(S.att.ids&&S.att.ids.length===2)p.push(`<b>Herd attack.</b> Two Herd animals together: their counts add to ${ac}.`);
+  if(a.protect)p.push(`<b>🦏 Protected.</b> Only a defence with a 🛡️ Ranger beats the Rhino. A 🦅 Bateleur can still fly away.`);
+  if(a.pick)p.push(op?`<b>🐘 Opening card:</b> no trample.`:`<b>🐘 Trample.</b> Whoever beats it picks up ${a.pick}. A 🛡️ Ranger cancels that.`);
+  if(a.t==='pred')p.push(`<b>${a.e} Predator.</b> Scavengers can't defend it. A 🐃 Buffalo or 🦛 Hippo stands firm on its own. Afterwards, scavengers rush in.`);
+  if(a.sprint&&!op)p.push(`<b>🐆 Sprint.</b> Retreating from the Cheetah draws ${RULES.sprint}, not 2.`);
+  if(a.ambush)p.push(`<b>🐊 Ambush.</b> No flying away or bolting from a Crocodile, unless a 🛡️ Ranger helps.`);
+  if(a.squeeze)p.push(op?`<b>🐍 Opening card:</b> no squeeze.`:`<b>🐍 Squeeze.</b> Whoever beats the Python can't attack: the next player gets a free turn. A 🛡️ Ranger breaks free.`);
+  if((S.att.ids||[]).some(x=>kk(x)==='eland'))p.push(`<b>🐂 Eland.</b> A 🦊 Jackal can't help defend it.`);
+  if(!p.length)p.push(`<b>${a.e} ${esc(a.n)} (${ac}).</b> Beat it with 1 or 2 animals adding up to ${ac} or more.${you&&S.players[ME()].hand.some(x=>C(x).fly&&(!C(x).flyMax||ac<=C(x).flyMax))?' Your flyer can simply fly away.':''}`);
+  const tt=you&&terrOf(ME());if(tt&&RULES.terr&&!isDisT(a.t))p.push(`<b>${tt[2]} ${tt[0]}</b> ${tt[1]==='all'?'+'+RULES.terrAll+' with any animal':'+'+RULES.terr+' with a '+GRP[tt[1]][0]}.`);
+  return p.join(' ');
+}
+const PW=/Herd!|Venom|Territory|Sprint|Migration|Bush ran out twice|Trample|flies|stands firm|Squeeze|Mischief|Lookout|scaveng|Ranger|turns back|patrol|bolt|breaks the|follows the|dries out|catch|Caught/i;
+function render(){
+  document.body.classList.toggle('cues',CUES);$('cueBtn').setAttribute('aria-pressed',CUES);
+  if(!S){showSetup();return}
+  const V=ME(),me=S.players[V],over=S.phase==='roundEnd'||S.phase==='gameEnd';
+  const hidden=S.pp&&(S.hide||S.players[S.cur].bot)&&!over;   // pass-and-play: no peeking while the phone moves
+  const myTurn=S.cur===V&&MYPH.includes(S.phase)&&!hidden;
+  const seats=[];for(let k=1;k<N();k++)seats.push((V+k)%N());
+  $('opps').classList.toggle('many',N()>4);$('opps').innerHTML=seats.map(i=>{const p=S.players[i];return `<div class="opp ${S.cur===i&&!over?'on':''}">
+    ${p.hand.length===1?'<span class="tag">1 left</span>':''}<span class="av">${p.av}</span><span class="nm">${esc(p.name)}${p.terr?` <span title="${esc(p.terr[0])}" aria-label="Territory ${esc(p.terr[0])}">${p.terr[2]}</span>`:''}</span>
+    <span class="backs">${'<i></i>'.repeat(Math.min(p.hand.length,9))}</span><span class="meta">${N()>4?`${p.hand.length} 🂠 · ${p.score}`:`${p.hand.length} card${p.hand.length===1?'':'s'} · ${p.score} pts`}</span></div>`}).join('');
+  $('bush').innerHTML=`<span>The Bush</span><b>${S.bush.length}</b>`;
+  const top=S.phase==='defend'?S.att.id:S.pile[S.pile.length-1];
+  const herd=S.phase==='defend'&&S.att.ids?.length===2;
+  $('top').innerHTML=cardHTML(top,'lg pop'+(CUES?' nr':''))+(herd?`<div class="x2">${kk(S.att.ids[0])===kk(S.att.ids[1])?'×2':'+'+C(S.att.ids[1]).e+C(S.att.ids[1]).c}</div>`:'');
+  const a=C(S.att.id),ac=attC();let st='';
+  if(S.phase==='defend'){
+    st=S.cur===V&&!hidden?`<span class="big">Defend!</span>Beat the ${herd?S.att.ids.map(x=>esc(C(x).n)).join(' + ')+' herd':esc(a.n)} (${ac}).`:`<span class="big">${esc(who(S.cur))} defends</span>against the ${esc(a.n)} (${ac}).`;
+    if(S.att.opening)st+=' <br><span class="note">Opening attack: no pick-up.</span>';
+    if(S.drought&&RULES.spreadMax>1)st+=`<br><span class="note">${esc(a.n)} spread: ${S.drought.spread} of ${RULES.spreadMax}</span>`;
+    if(isDisT(a.t)&&!CUES)st+=`<br><span class="note">Counter: ${K[BEATEN_BY[a.t]].e} ${K[BEATEN_BY[a.t]].n}, or Ranger + ${RULES.disNeed}</span>`;
+  }else if(S.phase==='attack'){
+    st=S.cur===V&&!hidden?`<span class="big">${S.free?'Free turn!':'Attack!'}</span>Play a card at ${esc(who(nxt(V)))}.`:`<span class="big">${esc(who(S.cur))} attacks</span>${S.free?'Free turn.':''}`;
+  }else if(S.phase==='scav')st=`<span class="big">Scavenge!</span>The ${esc(a.n)}'s kill is up for grabs. Drop a scavenger out of turn?`;
+  else if(S.phase==='mischief')st=`<span class="big">Mischief!</span>Hand ${esc(who(nxt(S.cur)))} one of your animals.`;
+  else st=`<span class="big">Round over</span>`;
+  $('status').innerHTML=st+`<div class="dir">Round ${S.round} · play goes ${S.dir===1?'clockwise ↻':'anticlockwise ↺'}</div>`;
+  $('log').innerHTML=S.log.slice(CUES?-1:-2).map(l=>`<div${CUES&&PW.test(l)?' class="pw"':''}>${esc(l)}</div>`).join('');
+  const ex=PACE==='explain'&&!over?exHTML(true):'';$('ex').innerHTML=ex;$('ex').hidden=!ex;
+  const tc=ex?'':tableCue();$('cue').innerHTML=tc;$('cue').hidden=!tc;
+  const exKey=ex?S.logN+':'+S.exq.length:'';if(exKey&&exKey!==render.exKey)requestAnimationFrame(()=>$('ex').scrollIntoView({block:'nearest'}));render.exKey=exKey;
+  $('handTitle').textContent=S.pp?`${me.name}’s hand (${me.hand.length})`:`Your hand (${me.hand.length})`;
+  $('myScore').innerHTML=`${me.terr?`<span class="terr" title="${esc(terrText(me.terr))}">${me.terr[2]} ${esc(me.terr[0])}</span> `:''}${me.score} pts · ends at <b>${S.target}</b>${S.target<S.start?' 🐾':''}`;
+  sel=sel.filter(id=>me.hand.includes(id));
+  const dimOf=id=>myTurn&&((S.phase==='attack'&&C(id).t==='ranger')||(S.phase==='scav'&&C(id).t!=='scav')||(S.phase==='mischief'&&!isAnimal(id)));
+  $('hand').innerHTML=hidden?me.hand.map(()=>'<span class="card back" aria-hidden="true"></span>').join(''):me.hand.map(id=>cardHTML(id,(sel.includes(id)?'sel':'')+(dimOf(id)?' dim':''),myTurn?handCue(id):null)).join('');
+  let hint='',hc='',acts='';
+  if(myTurn&&S.phase==='defend'){
+    const r=check(sel);hint=sel.length?r.msg:'Tap 1 or 2 animals (plus a Ranger if you like), or retreat.';hc=sel.length?(r.ok?'ok':'bad'):'';
+    acts=`<button class="btn" data-a="defend" ${r.ok?'':'disabled'}>Defend</button>`+(canBolt(V)?`<button class="btn alt" data-a="bolt">Bolt<small>draw 1</small></button>`:'')+`<button class="btn alt" data-a="retreat">Retreat<small>draw ${retreatDraw()}</small></button>`;
+  }else if(myTurn&&S.phase==='attack'){
+    const ok=sel.length&&legalAttack(sel);
+    hint=ok?(sel.length===2?`Herd attack: ${C(sel[0]).n} + ${C(sel[1]).n} = ${C(sel[0]).c+C(sel[1]).c}.`:`Attack with ${C(sel[0]).n}.`):(sel.length&&C(sel[0]).t==='ranger'?"A Ranger can't attack.":'Tap a card to attack with. Herd animals can go in pairs.');hc=ok?'ok':(sel.length?'bad':'');
+    acts=`<button class="btn" data-a="attack" ${ok?'':'disabled'}>Attack</button>`;
+    if(S.lookout)acts+=`<button class="btn alt" data-a="turn">Lookout: turn ${S.dir===1?'↺':'↻'}</button>`;
+    if(me.hand.length===2||(me.hand.length===3&&sel.length===2))acts+=`<button class="btn ${S.called?'alt':'warn'}" data-a="sundowner">${S.called?'Sundowner called ✓':'Call “Sundowner!”'}</button>`;
+  }else if(myTurn&&S.phase==='scav'){
+    const ok=sel.length===1&&C(sel[0]).t==='scav';
+    hint=ok?`Drop the ${C(sel[0]).n} on the pile.`:'Tap a scavenger to drop it, or pass.';hc=ok?'ok':'';
+    acts=`<button class="btn" data-a="scav" ${ok?'':'disabled'}>Scavenge</button><button class="btn alt" data-a="pass">Pass</button>`;
+  }else if(myTurn&&S.phase==='mischief'){
+    const ok=sel.length===1&&isAnimal(sel[0]);
+    hint=ok?`Hand over the ${C(sel[0]).n}.`:'Tap one of your animals to hand over.';hc=ok?'ok':'';
+    acts=`<button class="btn" data-a="give" ${ok?'':'disabled'}>Hand it over</button>`;
+  }else if(over){acts=`<button class="btn" data-a="results">See results</button>`}
+  else if(PACE==='explain'&&S.exWait&&!S.skip&&['defend','attack'].includes(S.phase)&&S.players[S.cur].bot){hint=`${esc(who(S.cur))} is next.`;acts=`<button class="btn" data-ex="next">Next ▸</button><button class="btn alt" data-ex="skip">${S.pp?'Skip computer turns':'Skip to my turn'}<small>⏭</small></button>`}
+  else hint=hidden&&!S.players[S.cur].bot?`Pass the phone to ${who(S.cur)}.`:S.skip?`Skipping to ${S.pp?'the next person':'your turn'}…`:`Waiting for ${who(S.cur)}…`;
+  const last=sel[sel.length-1];
+  $('info').textContent=last?`${C(last).n}: ${C(last).r}`:(CUES?'':'Tap a card to see its power.');$('info').hidden=CUES&&!last;
+  $('hint').textContent=hint;$('hint').className=hc;$('actions').innerHTML=acts;
+  $('catch').hidden=!(S.catchable>=0)||(S.pp&&S.hide);
+  showPass();
+  if(S.catchable>=0)$('catch').textContent=`Catch ${who(S.catchable)}! No “Sundowner!”`;
+  if(over&&!S.seen){S.seen=true;showResults()}
+}
+
+// ---------- pass-and-play handover ----------
+function showPass(){
+  const el=$('pass');
+  if(!S||!S.pp||!S.hide||!MYPH.includes(S.phase)||S.players[S.cur].bot||!$('ov').hidden){el.hidden=true;return}
+  const p=S.players[S.cur],c=S.catchable>=0&&S.catchable!==S.cur?S.catchable:-1;
+  const what={defend:'to defend',attack:S.free?'for a free turn':'to attack',scav:'to scavenge',mischief:'to hand over an animal'}[S.phase]||'';
+  const ex=PACE==='explain'?exHTML(false):'';
+  el.innerHTML=`<span class="av">${p.av}</span><div class="disp">Pass to ${esc(p.name)}</div><p>${esc(p.name)}, it’s your turn ${what}. Everyone else, look away.</p>${ex?`<div class="ex">${ex}</div>`:''}
+   ${c>=0?`<button class="btn warn" id="passCatch">Catch ${esc(who(c))}! No “Sundowner!”</button>`:''}
+   <button class="btn" id="passGo">I’m ${esc(p.name)}: show my cards</button>`;
+  el.hidden=false;
+}
+$('pass').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='passCatch'&&S.catchable>=0){const i=S.catchable;S.catchable=-1;const g=draw(i,2);log(`Caught ${who(i)}! They draw ${g}.`);go();return}
+  if(t.id==='passGo'){S.hide=false;go()}
+});
+
+// ---------- overlays ----------
+function openSheet(html){$('sheet').innerHTML=html;$('ov').hidden=false;$('sheet').scrollTop=0;$('pass').hidden=true}
+function closeSheet(){$('ov').hidden=true;if(S)showPass()}
+let setup={opp:3,target:56,mode:'cpu',humans:2,bots:0,names:['Player 1','Player 2','Player 3','Player 4','Player 5','Player 6']};
+try{const n=JSON.parse(localStorage.getItem('ss-names')||'null');if(Array.isArray(n))n.slice(0,6).forEach((x,k)=>{if(typeof x==='string'&&x.trim())setup.names[k]=x.slice(0,14)})}catch(e){}
+const setupTotal=()=>setup.mode==='pp'?setup.humans+setup.bots:setup.opp+1;
+function showSetup(){
+  openSheet(`<div class="hero"><div class="fan">${['impala#0','cheetah#0','rhino#0','hippo#0','drought#0'].map(id=>cardHTML(id)).join('')}</div>
+   <div class="disp">Survival Safari</div><p class="note">Rules version 4.0</p></div>
+   <div class="field"><label>Who’s playing</label><div class="seg"><button data-mode="cpu" aria-pressed="${setup.mode==='cpu'}">Me vs computer</button><button data-mode="pp" aria-pressed="${setup.mode==='pp'}">Pass and play</button></div></div>
+   ${setup.mode==='cpu'?`<div class="field"><label>Computer opponents</label><div class="seg">${[1,2,3,4,5].map(n=>`<button data-o="${n}" aria-pressed="${setup.opp===n}">${n}</button>`).join('')}</div></div>`
+   :`<div class="field"><label>People sharing this phone</label><div class="seg">${[2,3,4,5,6].map(n=>`<button data-h="${n}" aria-pressed="${setup.humans===n}">${n}</button>`).join('')}</div></div>
+     <div class="field"><label>Names</label><div class="names">${setup.names.slice(0,setup.humans).map((n,k)=>`<input data-name="${k}" value="${esc(n)}" maxlength="14" aria-label="Player ${k+1} name">`).join('')}</div></div>
+     <div class="field"><label>Add computer players</label><div class="seg">${[0,1,2,3,4].filter(n=>setup.humans+n<=6).map(n=>`<button data-b="${n}" aria-pressed="${setup.bots===n}">${n}</button>`).join('')}</div></div>`}
+   <div class="field"><label>Game length</label><div class="seg"><button data-t="56" aria-pressed="${setup.target===56}">Standard · 56</button><button data-t="34" aria-pressed="${setup.target===34}">Quick · 34</button></div><p class="note">Each disaster played brings the end 1 point closer (the Great Migration).</p></div>
+   <div class="field"><label>Computer turns</label><div class="seg"><button data-pace="explain" aria-pressed="${PACE==='explain'}">Explain each move</button><button data-pace="watch" aria-pressed="${PACE==='watch'}">Play on</button><button data-pace="fast" aria-pressed="${PACE==='fast'}">Fast</button></div><p class="note">Explain pauses after each computer player, with Next and Skip to my turn.</p></div>
+   <div class="field"><label>Learning cues <span class="note">· 💡 in the top bar switches them any time</span></label><div class="seg"><button data-cue="1" aria-pressed="${CUES}">On: show powers as you play</button><button data-cue="0" aria-pressed="${!CUES}">Off</button></div></div>
+   <div class="field"><label>Deck</label><button class="btn alt" id="deckBtn" style="width:100%">${deckTotal(deckCfg)} cards · change counts to match your pack</button></div>
+   ${deckTotal(deckCfg)<deckNeed(setupTotal()-1)?`<p class="note" style="color:#ff9c86">The deck needs at least ${deckNeed(setupTotal()-1)} cards for ${setupTotal()} players.</p>`:''}
+   <div class="row" style="margin-top:20px"><button class="btn" id="startBtn" style="flex:1" ${deckTotal(deckCfg)<deckNeed(setupTotal()-1)?'disabled':''}>Start safari</button><button class="btn alt" id="howBtn">How to play</button></div>`);
+}
+function showDeck(){
+  const sc=document.getElementById('sheet').scrollTop;
+  openSheet(`<h2>Deck</h2><p>Set how many of each card your pack has. Your phone remembers this.</p>
+   <p class="disp" style="font-size:24px;color:var(--gold);margin:10px 0">${deckTotal(deckCfg)} of 54 cards</p>${deckTotal(deckCfg)!==54?'<p class="note">The tested mix uses exactly 54. Other totals work but aren’t balance-tested.</p>':''}
+   ${Object.keys(K).map(k=>`<div class="deckrow"><span class="e">${K[k].e}</span><span class="dn">${esc(K[k].n)} <span class="note">· ${K[k].t==='ranger'?'R':K[k].c}</span></span>
+     <span class="step"><button data-dk="${k}" data-dd="-1" aria-label="Fewer ${esc(K[k].n)}">−</button><b>${deckCfg[k]}</b><button data-dk="${k}" data-dd="1" aria-label="More ${esc(K[k].n)}">+</button></span></div>`).join('')}
+   <div class="row" style="margin-top:16px"><button class="btn" id="backSetup" style="flex:1">Done</button><button class="btn alt" id="resetDeck">Reset to suggested</button></div>`);
+  document.getElementById('sheet').scrollTop=sc;
+}
+const FAMS=[
+ ['💧 Herd','','Attack with any 2 Herd animals at once. Their counts add. Impala and Bushbuck can bolt.',['impala','nyala','bushbuck','kudu','eland','wildebeest']],
+ ['🌾 Hunters','',"Lion, Leopard and Cheetah are predators: scavengers can't defend against them, and after one attacks, every player may drop one scavenger on the pile, out of turn.",['lion','leopard','cheetah','hyena','wilddog','jackal']],
+ ['🌊 Heavyweights','','Big bodies with big moves. Elephant, Rhino and Buffalo, with the Lion and Leopard, are the Big Five.',['elephant','rhino','buffalo','hippo','croc','giraffe']],
+ ['🌳 Tricksters','','One trick each. The Vulture is a scavenger too.',['baboon','mamba','python','vulture']],
+ ['⛰️ Flyers','','Flyers escape an attack instead of matching its count.',['fisheagle','bateleur']],
+ ['Disasters','Drought, Storm, Malaria','Rock, paper, scissors: Storm breaks Drought, Drought dries out Malaria, Malaria follows the Storm. Each disaster is count 10 and worth 10 in hand. Beat one with its counter and it turns back on whoever played it: they draw 3. Or beat it with a Ranger plus animals totalling 5. Fail and you draw just 1.',['drought','storm','malaria']],
+ ['Ranger','','Defence only. Cancels every attacker power, the pick-up included, and reverses play.',['ranger']]];
+function rulesHTML(){
+  return `<h2>How to play</h2>
+  <p><b>Goal:</b> empty your hand each round. Cards left in your hand score against you. When anyone reaches the end score, the lowest total wins.</p>
+  <h3>Your turn</h3><ol>
+  <li><b>Defend.</b> Beat the attack with 1 or 2 animals whose counts add up to at least its count. You may add one Ranger. Can't or won't? <b>Retreat</b>: draw 2, your turn ends and the next player gets a free turn.</li>
+  <li><b>Reinforce.</b> Do what the beaten card says. Used your last card? Draw 1.</li>
+  <li><b>Attack.</b> Play any card except a Ranger (if Rangers are all you have, lay one down on patrol), or any 2 Herd animals together. It's the next player's attack.</li></ol>
+  <h3>Territories</h3><p>Each player gets one territory tile at the start, shown next to their name. Your territory adds to any defence that includes an animal of its group. Every card shows its group in the top corner.</p>
+  <ul>${TERRS.map(t=>`<li>${t[2]} <b>${t[0]}</b>: ${terrText(t)}.</li>`).join('')}</ul>
+  <h3>The Great Migration</h3><p>The game ends when anyone reaches the end score: 56 in a standard game. Every time a disaster is played as an attack, the herds move and the end score drops by 1, down to 40. In a quick game it starts at 34 and stops at 24.</p>
+  <p><b>Computer turns</b> can be explained one at a time. Tap <b>Next</b> to see each move, or <b>Skip to my turn</b>. Change this on the start screen.</p>
+  <p><b>Learning cues</b> (💡 in the top bar): glowing cards and short labels show which powers you can use right now, and a coach line explains the card you face. Switch them off once you know the cards.</p>
+  <p>Leaving yourself with 1 card? Tap <b>Call “Sundowner!”</b> before you attack, or risk drawing 2. Catch a computer player who forgets.</p>
+  ${FAMS.map(([t,who,d,ks])=>`<h3>${t}</h3>${d?`<p>${d}</p>`:''}<div class="cards-grid">${ks.map(k=>cardHTML(k+'#x','lg')).join('')}</div>`).join('')}
+  <h3>Other rules</h3><ul><li>Only Rangers left in your attack phase? Lay one down on patrol: your turn ends, and if it was your last card you go out.</li><li>Hand limit is 15 cards.</li><li>Backup clock: if the Bush runs out twice in one round, the round ends. The player with the lowest hand scores 0 (if tied, the one with fewer cards), the others score their hands.</li><li>Pass and play: 2 to 6 people share one phone, with or without computer players. Between turns a screen asks for the phone to be passed, so nobody sees another hand. Forget “Sundowner!” and the next player can catch you.</li><li>Scoring: count values in hand. Ranger 5; Drought, Storm and Malaria 10 each.</li><li>From round 2, the highest scorer starts and is dealt 3 cards fewer, to help them catch up.</li></ul>
+  <p class="note" style="margin-top:14px">Rules version 4.0 joins the November 2025 rules (v2.2: the animal list, groups, territories, the Great Migration, the disaster triangle) to the tested phone-game engine (version 3.0: defending, herds, scavengers, Rangers, scoring). The deck mix and the new powers were balance-tested in thousands of simulated games. This game uses ${deckTotal(S?.deck||deckCfg)} cards; set your real pack under Deck on the start screen.</p>
+  <button class="btn" data-close style="width:100%;margin-top:16px">Back to the game</button>`;
+}
+function showResults(){
+  const r=S.result,over=S.phase==='gameEnd';
+  const champ=S.players.map((p,i)=>({p,i})).sort((a,b)=>a.p.score-b.p.score)[0].i;
+  openSheet(`<h2>${over?(YOU(champ)?'You survived the safari!':esc(who(champ))+' survives the safari'):r.clock?'The Bush ran dry':(YOU(r.w)?'You went out!':esc(who(r.w))+' went out')}</h2>
+   ${r.clock&&!over?`<p>The Bush ran out twice, so the round ended. ${esc(who(r.w))} had the lowest hand and ${YOU(r.w)?'score':'scores'} 0.</p>`:''}
+   <table><tr><th>Player</th><th>Left in hand</th><th class="n">Round</th><th class="n">Total</th></tr>
+   ${r.rows.map(x=>`<tr><td>${S.players[x.i].av} ${esc(who(x.i))}</td><td>${x.hand.map(id=>C(id).e).join(' ')||'Out'}</td><td class="n">+${x.pts}</td><td class="n"><b>${S.players[x.i].score}</b></td></tr>`).join('')}</table>
+   <p class="note">${over?'Lowest total wins.':`The game ends when anyone reaches ${S.target}${S.target<S.start?` (the Great Migration has moved it from ${S.start})`:''}. The highest scorer starts the next round.`}</p>
+   <button class="btn" id="${over?'againBtn':'nextBtn'}" style="width:100%;margin-top:12px">${over?'Play again':'Next round'}</button>`);
+}
+
+// ---------- events ----------
+$('myScore').addEventListener('click',e=>{if(!e.target.closest('.terr')||!S)return;const t=S.players[ME()].terr;$('info').hidden=false;$('info').textContent=`${t[2]} ${t[0]}: ${terrText(t)}.`});
+$('hand').addEventListener('click',e=>{
+  const b=e.target.closest('.card');if(!b||S.cur!==ME()||S.hide||!MYPH.includes(S.phase))return;
+  const id=b.dataset.id;
+  if(S.phase==='attack'){
+    if(sel.includes(id))sel=sel.filter(x=>x!==id);
+    else if(sel.length===1&&legalAttack([sel[0],id]))sel=[sel[0],id];
+    else sel=[id];
+  }else if(S.phase==='defend')sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];
+  else sel=sel[0]===id?[]:[id];
+  render();
+});
+function exClick(k){if(!S)return;S.exq=[];S.exWait=false;if(k==='skip')S.skip=true;go()}
+$('actions').addEventListener('click',e=>{
+  const x=e.target.closest('[data-ex]');if(x){exClick(x.dataset.ex);return}
+  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='results'){showResults();return}
+  S.catchable=-1;const V=ME();S.exq=[];S.exWait=false;
+  if(a==='defend'&&check(sel).ok){defend(V,sel);sel=[]}
+  else if(a==='retreat'){retreat(V);sel=[]}
+  else if(a==='bolt'&&canBolt(V)){bolt(V);sel=[]}
+  else if(a==='attack'&&legalAttack(sel)){attack(V,sel);sel=[]}
+  else if(a==='turn'){S.dir*=-1}
+  else if(a==='sundowner'){S.called=true}
+  else if(a==='scav'&&sel.length===1&&C(sel[0]).t==='scav'){S.scav.q.shift();dropScav(V,sel[0]);sel=[];if(S.phase==='scav')runScav();else S.scav=null}
+  else if(a==='pass'){S.scav.q.shift();runScav()}
+  else if(a==='give'&&sel.length===1){give(V,sel[0]);sel=[]}
+  go();
+});
+$('ex').addEventListener('click',e=>{const t=e.target.closest('[data-ex]');if(t)exClick(t.dataset.ex)});
+$('catch').addEventListener('click',()=>{
+  if(S.catchable<0)return;const i=S.catchable;S.catchable=-1;const g=draw(i,2);log(`${S.pp?'Caught':'You caught'} ${who(i)}! They draw ${g}.`);go();
+});
+$('sheet').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.classList.contains('card'))return;
+  if(t.dataset.o){setup.opp=+t.dataset.o;showSetup()}
+  else if(t.dataset.mode){setup.mode=t.dataset.mode;showSetup()}
+  else if(t.dataset.h){setup.humans=+t.dataset.h;setup.bots=Math.min(setup.bots,6-setup.humans);showSetup()}
+  else if(t.dataset.b){setup.bots=+t.dataset.b;showSetup()}
+  else if(t.dataset.t){setup.target=+t.dataset.t;showSetup()}
+  else if(t.dataset.pace){setPace(t.dataset.pace);showSetup()}
+  else if(t.dataset.cue){setCues(t.dataset.cue==='1');document.body.classList.toggle('cues',CUES);$('cueBtn').setAttribute('aria-pressed',CUES);showSetup()}
+  else if(t.id==='startBtn'&&!t.disabled){
+    if(setup.mode==='pp'){const names=setup.names.slice(0,setup.humans).map((n,k)=>n.trim()||`Player ${k+1}`);
+      try{localStorage.setItem('ss-names',JSON.stringify(setup.names))}catch(e){}
+      closeSheet();newGame(setup.bots,setup.target,{names})}
+    else{closeSheet();newGame(setup.opp,setup.target)}}
+  else if(t.id==='deckBtn'){showDeck()}
+  else if(t.dataset.dk){const k=t.dataset.dk;deckCfg[k]=Math.max(0,Math.min(20,deckCfg[k]+ +t.dataset.dd));saveDeck();showDeck()}
+  else if(t.id==='resetDeck'){deckCfg={...DECK};saveDeck();showDeck()}
+  else if(t.id==='howBtn'){openSheet(rulesHTML().replace('data-close','id="backSetup"'))}
+  else if(t.id==='backSetup'){showSetup()}
+  else if(t.hasAttribute('data-close')){S?closeSheet():showSetup()}
+  else if(t.id==='nextBtn'){closeSheet();startRound()}
+  else if(t.id==='againBtn'){closeSheet();S=null;snap();showSetup()}
+});
+$('sheet').addEventListener('input',e=>{const k=e.target.dataset.name;if(k!==undefined)setup.names[+k]=e.target.value.slice(0,14)});
+$('rulesBtn').addEventListener('click',()=>openSheet(rulesHTML()));
+$('cueBtn').addEventListener('click',()=>{setCues(!CUES);if(S)render();else{document.body.classList.toggle('cues',CUES);$('cueBtn').setAttribute('aria-pressed',CUES)}});
+$('menuBtn').addEventListener('click',()=>{S?openSheet(`<h2>Start a new game?</h2><p>Your current game will be lost.</p><div class="row"><button class="btn" id="againBtn" style="flex:1">New game</button><button class="btn alt" data-close style="flex:1">Keep playing</button></div>`):showSetup()});
+
+function start(d){
+  const ok=d&&d.S&&d.S.players&&d.S.att&&d.S.att.ids&&d.S.ver===RULES_VER;
+  if(ok){S=d.S;if(S.pp)S.hide=true;go()}
+  else render();
+}
+applyRules();
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);
+else{let d=window.claude?.hot?.data;if(!d){try{d=JSON.parse(localStorage.getItem('ss-save')||'null')}catch(e){}}start(d||{})}
+}
+</script>
+<script>
+// Offline play: once loaded over https, the game keeps working without a connection.
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

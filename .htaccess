@@ -1,0 +1,11 @@
+# For Apache web servers (most shared hosting). Other servers ignore this file.
+AddType application/manifest+json .webmanifest
+AddType text/javascript .js
+<IfModule mod_headers.c>
+  <FilesMatch "(index\.html|sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.png$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
