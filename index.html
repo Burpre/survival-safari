@@ -201,7 +201,7 @@ const K={
  giraffe:{n:'Giraffe',c:4,t:'animal',e:'🦒',lookout:1,kw:'Lookout',r:'Defend with it, then choose which way you attack'},
  hippo:{n:'Hippo',c:5,t:'animal',e:'🦛',firm:1,kw:'Stands firm',r:'Stands firm: beats a Lion, Leopard or Cheetah on its own'},
  croc:{n:'Crocodile',c:7,t:'animal',e:'🐊',ambush:1,kw:'Ambush',r:"No escape: Bateleur and Impala Bolt don't work against it"},
- buffalo:{n:'Buffalo',c:7,t:'big5',e:'🐃',firm:1,kw:'Stands firm',r:'Big Five. Stands firm: beats a Lion, Leopard or Cheetah on its own'},
+ buffalo:{n:'Buffalo',c:7,t:'big5',e:'🐃',firm:1,gore:1,kw:'Stands firm',r:'Big Five. Stands firm: beats a Lion, Leopard or Cheetah on its own'},
  rhino:{n:'Rhino',c:8,t:'big5',e:'🦏',protect:1,kw:'Protected',r:'Big Five. Protected: only a defence that includes a Ranger can beat it. The Bateleur can still fly away'},
  elephant:{n:'Elephant',c:6,t:'big5',e:'🐘',pick:2,prov:1,kw:'Trample',r:'Big Five. Trample: whoever beats it picks up 2'},
  lion:{n:'Lion',c:6,t:'pred',e:'🦁',prov:1,kw:'Predator',r:"Big Five. Scavengers can't defend it, but rush in afterwards"},
@@ -217,7 +217,7 @@ const K={
  malaria:{n:'Malaria',c:10,t:'malaria',e:'🦟',kw:'Beats Storm',r:'Disaster. Beat it with a Ranger + 5, or a Drought. Defending: follows a Storm'}
 };
 // Tunable rules. The offline balance tests try different values; these are the chosen ones.
-let RULES={chain:false,disDraw:1,disNeed:5,triad:true,herdMix:true,firstExtra:0,leaderFewer:3,spreadMax:1,counterDraw:3,patrol:true,terr:2,terrAir:0,terrAll:1,migr:1,clock:2,sprint:3,venomMax:8,noSpare:true};
+let RULES={chain:false,disDraw:1,disNeed:5,triad:true,herdMix:true,firstExtra:0,leaderFewer:3,spreadMax:1,counterDraw:3,patrol:true,terr:2,terrAir:0,terrAll:1,migr:1,clock:2,sprint:3,venomMax:8,noSpare:true,gore:2};
 // Groups (from the v2.2 rules) and the territory tile that rewards each one.
 const CAT={impala:'prey',nyala:'prey',bushbuck:'prey',kudu:'prey',eland:'prey',wildebeest:'prey',lion:'pred',leopard:'pred',cheetah:'pred',hyena:'pred',wilddog:'pred',jackal:'pred',elephant:'heavy',rhino:'heavy',buffalo:'heavy',hippo:'heavy',croc:'heavy',giraffe:'heavy',baboon:'opp',mamba:'opp',python:'opp',vulture:'opp',bateleur:'air',fisheagle:'air'};
 const GRP={prey:['Herd','💧'],pred:['Hunter','🌾'],heavy:['Heavyweight','🌊'],opp:['Trickster','🌳'],air:['Flyer','⛰️']};
@@ -233,7 +233,12 @@ const DIS=()=>RULES.triad?['drought','storm','malaria']:['drought'];
 const isDisT=t=>DIS().includes(t);
 const isDis=id=>isDisT(C(id).t);
 const isCounterCard=id=>isDis(id)||C(id).t==='storm';
+const goreOn=a=>!!RULES.gore&&!isDisT(a.t)&&(RULES.gore===2||a.t==='pred');
 function applyRules(){
+  const B=K.buffalo;B.firm=RULES.gore===2?0:1;
+  if(RULES.gore===2){B.kw='Gore';B.r='Big Five. Gore: when it helps beat an animal attack, the attacker picks up 1'}
+  else if(RULES.gore===1){B.kw='Stands firm · Gore';B.r='Big Five. Stands firm: beats a Lion, Leopard or Cheetah on its own, and the attacker picks up 1'}
+  else{B.kw='Stands firm';B.r='Big Five. Stands firm: beats a Lion, Leopard or Cheetah on its own'}
   if(RULES.triad){K.storm.c=10;K.storm.kw='Beats Drought';K.storm.r='Disaster. Beat it with a Ranger + 5, or Malaria. Defending: breaks a Drought'}
   else{K.storm.c=6;K.storm.kw='Breaks Drought';K.storm.r='Defending a Drought: its owner draws 3. Attacking: a count-6 attack'}
 }
@@ -382,6 +387,7 @@ function defend(i,ids){
     if(ranger)log('The Ranger cancels the trample.');
     else{const g=draw(i,a.pick);log(`Trample: ${who(i)} ${YOU(i)?'pick':'picks'} up ${g}.`)}
   }
+  if(goreOn(a)&&!S.att.opening&&S.att.owner>=0&&S.att.owner!==i&&ids.some(id=>C(id).gore)){const o=S.att.owner,g=draw(o,1);log(`Gore: the Buffalo charges back. ${who(o)} ${YOU(o)?'pick':'picks'} up ${g}.`)}
   if(!p.hand.length){draw(i,1);log(`${who(i)} used their last card, so they draw 1.`)}
   S.drought=null;
   S.lookout=N()>2&&ids.some(id=>C(id).lookout);
@@ -505,6 +511,7 @@ function botDefend(i){
     if(c.some(id=>C(id).fly)&&ac<=3)cost+=3;
     if(c.some(id=>C(id).firm&&C(id).t==='big5')&&a.t!=='pred')cost+=1;
     if(c.some(isCounterCard))cost-=2;
+    if(c.some(id=>C(id).gore)&&goreOn(a)&&!S.att.opening&&S.att.owner>=0)cost-=1.5;
     if(c.length===1&&C(c[0]).venom&&ac>=5)cost-=1;
     if(c.some(id=>C(id).t==='scav'))cost+=1.5;
     if(cost<bc){bc=cost;best=c}
@@ -573,6 +580,7 @@ function explain(i,ctx,act,lines){
     if(tb&&sum<ac&&!/^<b>(Venom|Flies|Stands)/.test(why)){const g=an.find(id=>tt[1]==='all'||CAT[kk(id)]===tt[1]);why+=` <b>Territory:</b> ${esc(poss(i))} ${tt[2]} ${tt[0]} adds ${tb}`+(tt[1]==='all'?' to any defence with an animal.':`, because the ${C(g).n} is a ${GRP[tt[1]][1]} ${GRP[tt[1]][0]}.`)+` Without it, ${sum} would not have been enough.`}
     if(a.protect)why+=` A Rhino can only be beaten with a Ranger in the defence.`;
     if(hasR)why+=` <b>Ranger:</b> cancels the attacker’s powers${N()>2?' and reverses play':''}.`;
+    if(goreOn(a)&&!ctx.opening&&ctx.owner>=0&&ids.some(id=>C(id).gore))why+=` <b>Gore:</b> the Buffalo charges back, so ${YOU(ctx.owner)?'you pick':esc(who(ctx.owner))+' picks'} up 1.`;
   }else if(act&&act.k==='ret'){
     const dis=isDisT(a.t)&&!ctx.opening;
     hd=`${P} didn’t defend against the ${attName} (${ac}).`;
@@ -640,11 +648,12 @@ function handCue(id){
     if(d.venom&&a.t!=='big5'&&attC()<=RULES.venomMax)return{t:'Venom!'};
     if(d.fly&&d.flyMax&&attC()>d.flyMax)return{t:'Too big to fly',no:1};
     if(d.fly)return a.ambush&&!hasR?{t:'Ambushed',no:1}:{t:'Flies away'};
-    if(a.t==='pred'&&d.firm)return{t:'Stands firm'};
+    if(a.t==='pred'&&d.firm)return{t:d.gore&&RULES.gore?'Firm + gore':'Stands firm'};
     if(a.t==='pred'&&d.t==='scav')return{t:"Can't defend",no:1};
     if(kk(id)==='jackal'&&(S.att.ids||[]).some(x=>kk(x)==='eland'))return{t:"Can't defend",no:1};
     if(a.protect&&!hasR&&isAnimal(id))return{t:'Needs Ranger',no:1};
     if(d.bolt&&canBolt(ME()))return{t:'Can bolt'};
+    if(d.gore&&goreOn(a)&&!S.att.opening&&isAnimal(id))return{t:'Gore'};
     if(d.lookout&&N()>2)return{t:'Lookout'};
     const tt=terrOf(ME());if(isAnimal(id)&&tt&&RULES.terr&&(tt[1]==='all'||CAT[kk(id)]===tt[1]))return{t:`${tt[2]} +${terrBonus(ME(),[id])}`};
     return null;
@@ -683,7 +692,7 @@ function tableCue(){
   if(S.att.ids&&S.att.ids.length===2)p.push(`<b>Herd attack.</b> Two Herd animals together: their counts add to ${ac}.`);
   if(a.protect)p.push(`<b>🦏 Protected.</b> Only a defence with a 🛡️ Ranger beats the Rhino. A 🦅 Bateleur can still fly away.`);
   if(a.pick)p.push(op?`<b>🐘 Opening card:</b> no trample.`:`<b>🐘 Trample.</b> Whoever beats it picks up ${a.pick}. A 🛡️ Ranger cancels that.`);
-  if(a.t==='pred')p.push(`<b>${a.e} Predator.</b> Scavengers can't defend it. A 🐃 Buffalo or 🦛 Hippo stands firm on its own. Afterwards, scavengers rush in.`);
+  if(a.t==='pred')p.push(`<b>${a.e} Predator.</b> Scavengers can't defend it. ${RULES.gore===2?'A 🦛 Hippo stands firm on its own':'A 🐃 Buffalo or 🦛 Hippo stands firm on its own'+(RULES.gore&&!op?' (the Buffalo also makes the attacker pick up 1)':'')}. Afterwards, scavengers rush in.`);
   if(a.sprint&&!op)p.push(`<b>🐆 Sprint.</b> Retreating from the Cheetah draws ${RULES.sprint}, not 2.`);
   if(a.ambush)p.push(`<b>🐊 Ambush.</b> No flying away or bolting from a Crocodile, unless a 🛡️ Ranger helps.`);
   if(a.squeeze)p.push(op?`<b>🐍 Opening card:</b> no squeeze.`:`<b>🐍 Squeeze.</b> Whoever beats the Python can't attack: the next player gets a free turn. A 🛡️ Ranger breaks free.`);
@@ -692,7 +701,7 @@ function tableCue(){
   const tt=you&&terrOf(ME());if(tt&&RULES.terr&&!isDisT(a.t))p.push(`<b>${tt[2]} ${tt[0]}</b> ${tt[1]==='all'?'+'+RULES.terrAll+' with any animal':'+'+RULES.terr+' with a '+GRP[tt[1]][0]}.`);
   return p.join(' ');
 }
-const PW=/Herd!|Venom|Territory|Sprint|Migration|Bush ran out twice|Trample|flies|stands firm|Squeeze|Mischief|Lookout|scaveng|Ranger|turns back|patrol|bolt|breaks the|follows the|dries out|catch|Caught/i;
+const PW=/Herd!|Gore|Venom|Territory|Sprint|Migration|Bush ran out twice|Trample|flies|stands firm|Squeeze|Mischief|Lookout|scaveng|Ranger|turns back|patrol|bolt|breaks the|follows the|dries out|catch|Caught/i;
 function render(){
   document.body.classList.toggle('cues',CUES);$('cueBtn').setAttribute('aria-pressed',CUES);
   if(!S){showSetup();return}
@@ -933,7 +942,7 @@ else{let d=window.claude?.hot?.data;if(!d){try{d=JSON.parse(localStorage.getItem
 <div id="upd" role="status" hidden><span>A new version of Survival Safari is ready.</span><button class="go" id="updGo">Update</button><button class="later" id="updLater">Later</button></div>
 <script>
 // Offline play: once loaded over https, the game keeps working without a connection.
-const SS_VER='904014daee',SS_BUILT='21 December 2026',SW_OK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
+const SS_VER='ab4f00fb9a',SS_BUILT='23 December 2026',SW_OK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
 if(SW_OK)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Updates: compare with version.json on the server (never cached). Updating keeps a saved game: it resumes after the reload.
 let updLater=false;
