@@ -1,7 +1,7 @@
 {
  "name": "Monster City Attack",
  "short_name": "Monster City",
- "id": "./",
+ "id": "/survival-safari/kids/monster-city-attack/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

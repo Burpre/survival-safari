@@ -1,5 +1,5 @@
 // Offline cache for one game. V changes whenever the game changes.
-const P='kids-kingdom-city-',V=P+'7bb3ec3a00',CORE=["./", "icon-192.png", "icon-512.png", "manifest.webmanifest", "../lib/three-160.js"];
+const P='kids-kingdom-city-',V=P+'231de05575',CORE=["./", "icon-192.png", "icon-512.png", "manifest.webmanifest", "../lib/three-160.js"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url),mine=u.origin===location.origin;

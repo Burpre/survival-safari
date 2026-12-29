@@ -1,8 +1,8 @@
 {
  "name": "Our Games",
  "short_name": "Our Games",
- "id": "./",
- "start_url": "./",
+ "id": "/survival-safari/kids/",
+ "start_url": "./?app",
  "scope": "./",
  "display": "standalone",
  "background_color": "#12324a",

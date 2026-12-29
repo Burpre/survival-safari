@@ -1,7 +1,7 @@
 {
  "name": "Kingdom City",
  "short_name": "Kingdom City",
- "id": "./",
+ "id": "/survival-safari/kids/kingdom-city/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

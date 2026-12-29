@@ -1,7 +1,7 @@
 {
  "name": "Battleforge Opus",
  "short_name": "Battleforge",
- "id": "./",
+ "id": "/survival-safari/kids/battleforge-opus/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

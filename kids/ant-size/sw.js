@@ -1,5 +1,5 @@
 // Offline cache for one game. V changes whenever the game changes.
-const P='kids-ant-size-',V=P+'5dbaeef0d3',CORE=["./", "assets/bark.jpg", "assets/bark_n.jpg", "assets/dirt.jpg", "assets/dirt_n.jpg", "assets/grass.jpg", "assets/leaf.png", "assets/soldier.jpg", "assets/soldier.json", "assets/soldier_n.jpg", "assets/wood.jpg", "assets/wood_n.jpg", "icon-192.png", "icon-512.png", "manifest.webmanifest", "../lib/three-160.js"];
+const P='kids-ant-size-',V=P+'dc83745b43',CORE=["./", "assets/bark.jpg", "assets/bark_n.jpg", "assets/dirt.jpg", "assets/dirt_n.jpg", "assets/grass.jpg", "assets/leaf.png", "assets/soldier.jpg", "assets/soldier.json", "assets/soldier_n.jpg", "assets/wood.jpg", "assets/wood_n.jpg", "icon-192.png", "icon-512.png", "manifest.webmanifest", "../lib/three-160.js"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url),mine=u.origin===location.origin;

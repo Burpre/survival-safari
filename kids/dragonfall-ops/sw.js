@@ -1,5 +1,5 @@
 // Offline cache for one game. V changes whenever the game changes.
-const P='kids-dragonfall-ops-',V=P+'93c771111e',CORE=["./", "game.js", "icon-192.png", "icon-512.png", "manifest.webmanifest", "models.js", "../lib/three-160.js"];
+const P='kids-dragonfall-ops-',V=P+'279f252bb8',CORE=["./", "game.js", "icon-192.png", "icon-512.png", "manifest.webmanifest", "models.js", "../lib/three-160.js"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url),mine=u.origin===location.origin;

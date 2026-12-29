@@ -1,7 +1,7 @@
 {
  "name": "Dragonfall Ops",
  "short_name": "Dragonfall",
- "id": "./",
+ "id": "/survival-safari/kids/dragonfall-ops/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

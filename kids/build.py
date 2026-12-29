@@ -30,13 +30,31 @@ def head(n,s,c,d):return f'''<meta name="robots" content="noindex"><meta name="d
 '''
 def files(o):return sorted(os.path.relpath(os.path.join(a,f),o) for a,_,fs in os.walk(o) for f in fs if f not in('sw.js',))
 def finish(o,key,n,s,c,extra):
-    json.dump({'name':n,'short_name':s,'id':'./','start_url':'./','scope':'./','display':'standalone','background_color':c,'theme_color':c,'icons':[{'src':f'icon-{z}.png','sizes':f'{z}x{z}','type':'image/png','purpose':p} for z in(192,512) for p in('any','maskable')]},open(o+'/manifest.webmanifest','w'),indent=1)
+    json.dump({'name':n,'short_name':s,'id':'/survival-safari/kids/'+('' if key=='home' else key+'/'),'start_url':'./?app' if key=='home' else './','scope':'./','display':'standalone','background_color':c,'theme_color':c,'icons':[{'src':f'icon-{z}.png','sizes':f'{z}x{z}','type':'image/png','purpose':p} for z in(192,512) for p in('any','maskable')]},open(o+'/manifest.webmanifest','w'),indent=1)
     fs=[f for f in files(o)] if key!='home' else ['index.html','manifest.webmanifest','icon-192.png','icon-512.png']
     h=hashlib.sha256()
     for f in fs+extra:
         p=os.path.normpath(os.path.join(o,f))
         if os.path.exists(p):h.update(open(p,'rb').read())
     open(o+'/sw.js','w').write(SW%(key,h.hexdigest()[:10],json.dumps(['./']+[f for f in fs if f!='index.html']+extra)))
+GET='''<script>
+{const box=document.getElementById('get'),q=new URLSearchParams(location.search),alone=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+let own=q.has('app');try{if(own)sessionStorage.ourGames='1';own=own||sessionStorage.ourGames=='1'}catch(e){}
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(navigator.userAgent),url=location.origin+location.pathname;
+let ask=null,done=false;const keepAll=()=>{if('serviceWorker'in navigator)document.querySelectorAll('main div a').forEach(a=>navigator.serviceWorker.register(a.getAttribute('href')+'sw.js',{scope:a.getAttribute('href')}).catch(()=>{}))};
+const chrome='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';
+function copyBtn(){const b=document.getElementById('copy');if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Copied!'}catch(e){b.textContent=url}}}
+function show(){if(done)return;
+ if(ask){box.innerHTML='<h2>Put all the games on this phone</h2><p>You get one icon, and the games work without internet.</p><button id="inst">Install</button>';
+  document.getElementById('inst').onclick=async()=>{const e=ask;e.prompt();const c=await e.userChoice;ask=null;if(c.outcome=='accepted')ready();else show()};return}
+ if(alone&&own){box.innerHTML='';return}
+ if(ios){box.innerHTML=alone?'':'<h2>Put all the games on this phone</h2><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Tap Add to Home Screen.</li></ol>';return}
+ if(android){box.innerHTML='<h2>Put all the games on this phone</h2><p>'+(alone?'This page opened inside another app, so it can\\'t be installed from here.':'If you see no Install button, this page is open inside another app.')+' Open it in Chrome, then tap Install.</p><a href="'+chrome+'">Open in Chrome</a><button class="b" id="copy">Copy the link</button><p style="margin-top:12px">Already in Chrome? If Survival Safari is on this phone, remove its icon and open this page again. You can add Survival Safari back afterwards.</p>';copyBtn()}}
+function ready(){done=true;keepAll();box.innerHTML='<h2>All done!</h2><p>Look for the Our Games icon on your phone. Leave this page open for a minute while the games are saved.</p>'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show()});addEventListener('appinstalled',ready);
+if(alone&&own)addEventListener('load',()=>setTimeout(keepAll,3000));
+setTimeout(show,ios||alone?0:2500)}
+</script>'''
 if __name__=='__main__':
     for k,(n,s,c,c2,e,d) in G.items():
         o=os.path.join(HERE,k)
@@ -61,5 +79,6 @@ if __name__=='__main__':
 main{max-width:860px;margin:auto}h1{font:400 clamp(44px,12vw,72px)/1 "Lilita One",sans-serif}p{margin:8px 0 24px;color:#cfe6f5}
 div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
 a{display:flex;gap:16px;align-items:center;padding:14px;border-radius:22px;background:var(--c);color:#fff;text-decoration:none;min-width:0}a:active{transform:scale(.98)}a:focus-visible{outline:4px solid #ffd23c}
-img{border-radius:18px;flex:none;border:3px solid var(--d)}span{min-width:0}b{display:block;font:400 25px/1.1 "Lilita One",sans-serif;margin-bottom:4px}</style></head><body><main><h1>Our Games</h1><p>Tap a game to play.</p><div>'''+cards+'</div></main></body></html>\n')
+img{border-radius:18px;flex:none;border:3px solid var(--d)}span{min-width:0}#get:empty{display:none}#get{background:#fff;color:#12324a;border-radius:22px;padding:18px;margin-bottom:20px}#get h2{font:400 25px/1.15 "Lilita One",sans-serif;margin-bottom:6px}#get p,#get ol{margin:0 0 12px;color:#12324a}#get ol{padding-left:22px}#get p:last-child{margin:0}#get button,#get a{display:block;width:100%;text-align:center;border:0;border-radius:16px;background:#ffd23c;color:#12324a;font:400 23px/1.1 "Lilita One",sans-serif;padding:16px;margin-top:10px;cursor:pointer}#get .b{background:#dcebf5}
+b{display:block;font:400 25px/1.1 "Lilita One",sans-serif;margin-bottom:4px}</style></head><body><main><h1>Our Games</h1><p>Tap a game to play.</p><section id="get"></section><div>'''+cards+'</div></main>'+GET+'</body></html>\n')
     finish(HERE,'home','Our Games','Our Games','#12324a',[])
