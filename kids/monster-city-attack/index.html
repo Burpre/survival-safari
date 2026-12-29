@@ -693,7 +693,7 @@ root.position.set(me.x,me.y,me.z);tag.position.set(me.x,me.y+(me.ride?.k=='bed'?
 if(state=='play'){near1=look();const l=near1?.l||'';if($('act').textContent!=l)$('act').textContent=l;$('act').hidden=!l;$('atk').hidden=!armedNow()||!!me.front;miniMap();bagUp();lifeUp(dt);if((msgT-=dt)<0)$('msg').style.opacity=0}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;if(!paused)tick(dt);renderer.render(scene,cam)}
 wear();
-$('play').textContent='Play';$('play').disabled=false;$('play').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}state='play';$('start').hidden=true;$('hud').hidden=false;yaw=PI;me.yaw=PI;pitch=.22;say(`Welcome home, Princess ${ME}!`,4);sfx('win')};
+$('play').textContent='Play';$('play').disabled=false;$('play').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}state='play';$('start').hidden=true;$('hud').hidden=false;yaw=PI;me.yaw=PI;pitch=.22;say(`Welcome home, Princess!`,4);sfx('win')};
 document.fonts?.load('700 48px Fredoka').then(()=>{for(const k in labT)delete labT[k];tag.material.map=labelTex(ME,true);tag.material.needsUpdate=true;signs.forEach(l=>{l.material.map=labelTex(l.userData.t,l.userData.t=='Pool');l.material.needsUpdate=true});pets.forEach(p=>{p.tag.material.map=labelTex(p.name);p.tag.material.needsUpdate=true})}).catch(()=>{});
 window.GAME={ouch,get hp(){return hp},get left(){return left},set left(v){left=v},get paused(){return paused},me,tick,DO,pets,farm,act,look,bag,ppl,pals,mons,setNight,attack,goTo,GO,choose,hurt,set bar(v){bar=v;sel=v[0];hotbar()},room,cam,scene,renderer,toys,set yaw(v){yaw=v},set pitch(v){pitch=v},off};
 requestAnimationFrame(loop);
