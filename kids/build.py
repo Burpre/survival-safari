@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'giant-treehouse-tag':('Giant Treehouse Tag','Treehouse Tag','#13805a','#ffd23c','🌳','Tag, zip lines and imposters in a massive tree house'),
 'dog-police-escape':('Dog Police Escape','Dog Police','#1f4fd8','#7fd6f7','🐶','Break out of the cage and run 40 levels'),
 'kingdom-city':('Kingdom City','Kingdom City','#7a3fc4','#ffd76a','🏰','Castles, a playground and big monsters'),
 'monster-city-attack':('Monster City Attack','Monster City','#e0559c','#ffc4e1','👸','A princess, her rainbow house and monsters'),
