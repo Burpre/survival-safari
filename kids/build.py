@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'smiley':('Smiley','Smiley','#1c1b2e','#ffd21f','🙂','Turn everyone into a Smiley in a five-floor studio maze'),
 'rainbow-city-monster-attack':('Rainbow City Monster Attack','Rainbow City','#b03fa8','#ffd23f','🌈','A princess, a huge pool, zip lines and silly monsters'),
 'giant-treehouse-tag':('Giant Treehouse Tag','Treehouse Tag','#13805a','#ffd23c','🌳','Tag, zip lines and imposters in a massive tree house'),
 'dog-police-escape':('Dog Police Escape','Dog Police','#1f4fd8','#7fd6f7','🐶','Break out of the cage and run 40 levels'),
