@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'moonlight-greenhouse':('Moonlight Greenhouse','Greenhouse','#8a2f7a','#ffe05c','🍄','Collect glow-seeds and hide from three garden monsters'),
 'island-racers':('Island Racers','Island Racers','#0b4f8a','#ffd21f','🏎️','Find your favourite vehicle, hop in and win new paint'),
 'smiley':('Smiley','Smiley','#1c1b2e','#ffd21f','🙂','Turn everyone into a Smiley in a five-floor studio maze'),
 'rainbow-city-monster-attack':('Rainbow City Monster Attack','Rainbow City','#b03fa8','#ffd23f','🌈','A princess, a huge pool, zip lines and silly monsters'),
