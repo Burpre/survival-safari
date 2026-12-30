@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'games-in-the-city':('Games in the City','City Games','#7b3fc4','#ffd23f','👑','A princess, a secret castle, animals to ride and four vehicle shops'),
 'moonlight-greenhouse':('Moonlight Greenhouse','Greenhouse','#8a2f7a','#ffe05c','🍄','Collect glow-seeds and hide from three garden monsters'),
 'island-racers':('Island Racers','Island Racers','#0b4f8a','#ffd21f','🏎️','Find your favourite vehicle, hop in and win new paint'),
 'smiley':('Smiley','Smiley','#1c1b2e','#ffd21f','🙂','Turn everyone into a Smiley in a five-floor studio maze'),
@@ -73,6 +74,7 @@ if __name__=='__main__':
                 for a,b in json.load(open(swaps)):t=re.sub(a,b,t)
             t=re.sub(r'<meta name="claude:search"[^>]*>\n?','',t)
             i=t.index('</title>')+8;t=t[:i]+'\n'+head(n,s,c,d)+t[i:]
+            if k=='games-in-the-city':t=t.replace('</head>','<style>[data-o=multi]{display:none!important}</style></head>') # needs Claude's servers
             if k=='battleforge-opus':t=t.replace('</head>','<style>#friendsB{display:none!important}</style></head>') # needs Claude's servers
             open(o+'/index.html','w').write(t)
         libs=['../lib/'+x for x in re.findall(r'\.\./lib/([\w.-]+\.js)',open(o+'/index.html').read())]
