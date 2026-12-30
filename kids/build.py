@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'island-racers':('Island Racers','Island Racers','#0b4f8a','#ffd21f','🏎️','Find your favourite vehicle, hop in and win new paint'),
 'smiley':('Smiley','Smiley','#1c1b2e','#ffd21f','🙂','Turn everyone into a Smiley in a five-floor studio maze'),
 'rainbow-city-monster-attack':('Rainbow City Monster Attack','Rainbow City','#b03fa8','#ffd23f','🌈','A princess, a huge pool, zip lines and silly monsters'),
 'giant-treehouse-tag':('Giant Treehouse Tag','Treehouse Tag','#13805a','#ffd23c','🌳','Tag, zip lines and imposters in a massive tree house'),
@@ -76,6 +77,7 @@ if __name__=='__main__':
         libs=['../lib/'+x for x in re.findall(r'\.\./lib/([\w.-]+\.js)',open(o+'/index.html').read())]
         if k=='battleforge-opus':libs.append('../lib/BufferGeometryUtils.js')
         if k=='rainbow-city-monster-attack':libs+=['../lib/addons-160/utils/BufferGeometryUtils.js','../lib/addons-160/geometries/RoundedBoxGeometry.js']
+        if k=='island-racers':libs+=['../lib/addons-160/utils/BufferGeometryUtils.js','../lib/addons-160/objects/Sky.js']
         finish(o,k,n,s,c,libs)
     cards=''.join(f'<a href="{k}/" style="--c:{c};--d:{c2}"><img src="{k}/icon-192.png" alt="" width="84" height="84"><span><b>{n}</b>{d}</span></a>' for k,(n,s,c,c2,e,d) in G.items())
     open(HERE+'/index.html','w').write('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Our Games</title>\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'+head('Our Games','Our Games','#12324a','Games to play on your phone')+'''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700&display=swap">
