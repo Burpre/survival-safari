@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'sky-block-war':('Sky Block War','Sky Block War','#0f6fc0','#ff3b48','⚔️','Break your magic block, build bridges and win the war in the red zone'),
 'flip-the-sky':('Flip the Sky','Flip the Sky','#3a2f94','#ffc928','🌗','Turn day into night to climb 8 levels and make the Sun and Moon friends'),
 'big-city-challenge':('Big City Challenge','Big City','#6a1fc2','#ffc928','🚗','Drive, dress up, meet a Queen Mermaid and beat 4 challenges'),
 'attack-of-the-poodles':('Attack of the Poodles','Poodles','#0b5fc4','#ffc400','🐩','Dodge poodles in a maze, find the keys and save 5 kittens'),
