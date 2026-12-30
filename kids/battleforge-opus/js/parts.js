@@ -1,5 +1,6 @@
 // Gun parts lying around the map: where they are and how they look.
 import * as THREE from 'three';
+import { glow } from './vr.js';
 import { H, rng, blocked, collide, ceiling, VEHICLES } from './layout.js';
 import { PARTS, partGeo, paint, block } from './rifle.js';
 const PLAN = { dot: 10, s4: 12, s8: 8, sil: 10, mag: 10, grip: 8, las: 8 }, MAX = 72;
@@ -9,7 +10,7 @@ export const mapChanged = () => open = null;
 export const reachable = (x, z) => reach()[Math.floor(z + 200) * 400 + Math.floor(x + 200)] === 1;
 export class Loot {
   constructor(scene) {
-    this.list = []; const M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .35, emissive: 0xffffff, emissiveIntensity: .08 });
+    this.list = []; const M = glow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .35, emissive: 0xffffff, emissiveIntensity: .08 }), 1);
     const box = paint([{ olive: new THREE.BoxGeometry(.52, .16, .32).translate(0, .08, 0).toNonIndexed(), black: new THREE.BoxGeometry(.54, .025, .34).translate(0, .15, 0).toNonIndexed(), steel: new THREE.BoxGeometry(.05, .05, .345).translate(-.15, .13, 0).toNonIndexed(), brass: new THREE.BoxGeometry(.05, .05, .345).translate(.15, .13, 0).toNonIndexed() }]);
     const inst = (g, m, n) => { const i = new THREE.InstancedMesh(g, m, n); i.frustumCulled = false; i.count = 0; scene.add(i); return i; };
     this.box = inst(box, M, MAX); this.box.castShadow = this.box.receiveShadow = true;

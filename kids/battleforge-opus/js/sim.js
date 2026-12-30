@@ -1,9 +1,11 @@
 // One round: 100 players, the shrinking safe zone, and the computer players' brains.
-import { H, rng, sees, path, openNear, blocked } from './layout.js';
+import { H, ceiling, rng, sees, path, openNear, blocked } from './layout.js';
 export const TOTAL = 100, DOWN = 3;            // anim: 0 stand, 1 walk, 2 run, 3 down, 4 crouch
 export const LEVELS = { easy: { react: 1.5, aim: .45, dmg: 7 }, normal: { react: .95, aim: .75, dmg: 12 }, hard: { react: .55, aim: 1.1, dmg: 18 } };
 const NAMES = 'Falcon Ridge Copper Maple Bishop Tundra Rook Ember Cobalt Hazel Jet Sable Orion Flint Comet Pike Briar Onyx Drift Cedar Echo Granite Marlin Nomad Quill Raven Slate Talon Umber Vesper Willow Yarrow Zephyr Atlas Birch Cinder Dune Ferro Gale Harbor'.split(' ');
 const PHASES = [[70, 70, 140], [40, 55, 80], [35, 45, 42], [28, 35, 18], [18, 28, 6], [12, 20, 0]];  // wait, shrink, new radius
+// in the VR world two out of three computer players glide up and down as they go; the height follows the round's clock, so friends see the same
+export function soar(b, t, dt) { const g = H(b.x, b.z); if (b.veh >= 0) return; let a = b.i % 3 === 2 ? 0 : Math.max(0, Math.sin(t * .11 + b.i * 2.4) * 1.7 - .5) * 6; if (a > 0) a = Math.max(0, Math.min(a, ceiling({ x: b.x, z: b.z }, g + 1.9) - g - 2.3)); b.alt = (b.alt || 0) + (a - (b.alt || 0)) * Math.min(1, dt * 2); b.air = b.alt > .5; b.y = g + b.alt; }
 export class Sim {
   constructor(seed, humans = [{ id: 'me', name: 'You' }], level = 'normal') {
     this.seed = seed; this.level = LEVELS[level] || LEVELS.normal; const R = this.R = rng(seed); this.t = 0; this.events = []; this.p = [];
@@ -38,7 +40,7 @@ export class Sim {
           if (b.dir) { const s = b.dir * 1.5 * dt / (d || 1), nx = b.x - dz * s, nz = b.z + dx * s; if (!blocked(nx, nz)) { b.x = nx; b.z = nz; b.anim = 1; } else b.dir = 0; } else b.anim = 0;
         }
       } else { b.seen = Math.max(0, b.seen - dt * .5); this.walk(b, dt, 0, paths < 3); if (b.replan) paths++; }
-      b.y = H(b.x, b.z); 
+      if (this.vr) soar(b, this.t, dt); else b.y = H(b.x, b.z);
     }
   }
   turn(b, yaw, k) { let d = (yaw - b.yaw) % 6.28318; if (d > 3.14159) d -= 6.28318; if (d < -3.14159) d += 6.28318; b.yaw += Math.max(-k, Math.min(k, d * .35 + Math.sign(d) * k * .1)); if (Math.abs(d) < .02) b.yaw = yaw; }
@@ -46,7 +48,7 @@ export class Sim {
     let best = -1, bd = 78; const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), c = [];
     for (const o of this.p) { if (!o.alive || o === b) continue; const dx = o.x - b.x, dz = o.z - b.z, d = Math.hypot(dx, dz); if (d > bd + (o.i === b.target ? 15 : 0)) continue; if (o.hush && d > 45 && o.i !== b.target) continue; if (d > 7 && o.i !== b.target && (dx * fx + dz * fz) / d < .25 && o.loud !== true) continue; c.push([d - (o.i === b.target ? 12 : 0), o]); }
     c.sort((p, q) => p[0] - q[0]);
-    for (const [, o] of c.slice(0, 3)) if (sees(b.x, H(b.x, b.z) + 1.6, b.z, o.x, o.y + (o.anim === 4 ? .8 : 1.3), o.z)) { best = o.i; break; }
+    for (const [, o] of c.slice(0, 3)) if (sees(b.x, b.y + 1.6, b.z, o.x, o.y + (o.anim === 4 ? .8 : 1.3), o.z)) { best = o.i; break; }
     if (best !== b.target) b.seen = best >= 0 ? Math.min(b.seen, .15) : b.seen; if (best >= 0) b.target = best; b.see = best >= 0;
   }
   shoot(b, t, d, dt) {

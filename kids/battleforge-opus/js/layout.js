@@ -16,11 +16,13 @@ export const ROADS = [
   { w: 8, k: 'asphalt', p: [[48, 177], [190, 177]] }, { w: 2, k: 'dirt', p: [[-11, 152], [25, 156], [54, 174]] }];   // the runway and the track to it
 export function roadDist(x, z, kind) { let best = 1e9; for (const r of ROADS) { if (kind && r.k !== kind) continue; for (let i = 0; i < r.p.length - 1; i++) { const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t) - r.w); } } return best; }
 
-const PADS = [{ x: 0, z: 0, r: 58 }, { x: -118, z: 100, r: 30 }, { x: 112, z: -104, r: 32 }, { x: 124, z: 124, r: 28 }, { x: -126, z: -124, r: 28 }];
+let inVR = false; const PADS = [{ x: 0, z: 0, r: 58 }, { x: -118, z: 100, r: 30 }, { x: 112, z: -104, r: 32 }, { x: 124, z: 124, r: 28 }, { x: -126, z: -124, r: 28 }];
 const raw = (x, z) => (fbm(x / 95 + 9, z / 95 + 4) - .47) * 26 + (fbm(x / 22, z / 22, 3) - .44) * 2.2;
 for (const p of PADS) p.h = raw(p.x, p.z) * .5;
 const STRIP = raw(115, 170) * .35;
+const rawVR = (x, z) => (fbm(x / 90 + 63, z / 90 + 21) - .47) * 15;
 export function rawHeight(x, z) {
+  if (inVR) { let h = rawVR(x, z); for (const [px, pz, r] of [[0, 0, 46], [119, 175, 0]]) { const d = r ? Math.hypot(x - px, z - pz) - r : Math.hypot(x - clamp(x, 48, 190), z - 175) - 14; h *= smooth(d / 34); } const o = Math.max(Math.abs(x), Math.abs(z)) - 190; if (o > 0) h += Math.min(1, o / 120) ** 1.2 * (30 + 190 * Math.abs(fbm(x / 70 + 5, z / 70 + 9, 3) - .47) * 3); return h; }
   let h = raw(x, z);
   for (const p of PADS) { const d = Math.hypot(x - p.x, z - p.z); h += (p.h - h) * (1 - smooth((d - p.r) / 34)); }
   { const d = Math.hypot(x - clamp(x, 48, 190), z - 175); h += (STRIP - h) * (1 - smooth((d - 14) / 34)); }
@@ -221,7 +223,26 @@ const frame = o => { const yaw = o[3] * PI / 12; return { ...KIT[o[0]], k: o[0],
 export const inFrame = (f, x, z) => { const dx = x - f.x, dz = z - f.z; return [dx * f.c - dz * f.s, dx * f.s + dz * f.c]; };
 export const outFrame = (f, x, z) => [f.x + x * f.c + z * f.s, f.z - x * f.s + z * f.c];
 export let built = [], ramps = [], loops = [], garages = [], floors = [], arenas = [];
-const S0 = solids.length, B0 = boxes.length, F0 = roofs.length, nav0 = nav.slice();
+let S0 = solids.length, B0 = boxes.length, F0 = roofs.length, nav0 = nav.slice();
+// ---- the second map: a VR city with towers, rooms and floating platforms ------------------------
+const LISTS = [solids, boxes, roofs, trees, rocks, barrels, bales, poles, bushes, ROADS], worlds = [], keepWorld = i => worlds[i] = { l: LISTS.map(a => a.slice()), h: heights.slice(), n: nav0 };
+function vrLayout() {
+  for (const a of LISTS) a.length = 0; for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) heights[j * GN + i] = rawHeight(i * 2 - HALF, j * 2 - HALF); R = rng(404); index();
+  const ring = r => Array.from({ length: 33 }, (_, i) => [Math.cos(i * PI / 16) * r, Math.sin(i * PI / 16) * r]);
+  ROADS.push({ w: 4, k: 'asphalt', p: [[-196, 0], [196, 0]] }, { w: 4, k: 'asphalt', p: [[0, -196], [0, 196]] }, { w: 3, k: 'asphalt', p: ring(66) }, { w: 3, k: 'asphalt', p: ring(132) }, { w: 8, k: 'asphalt', p: [[48, 177], [190, 177]] });
+  const used = [], put = (x, y, z, hx, hy, hz, yaw = 0, o) => box('vr', x, y, z, hx, hy, hz, yaw, o), room = (x, z, r) => !parked(x, z, r + 2) && !(z > 160 - r && x > 40 - r) && roadDist(x, z) > r && used.every(q => Math.hypot(q[0] - x, q[1] - z) > r + q[2]) && Math.hypot(x, z) > 42;
+  const place = (n, r, f) => { for (let k = 0, t = 0; k < n && t < 6000; t++) { const x = (R() - .5) * 372, z = (R() - .5) * 372, q = typeof r === 'function' ? r() : r; if (!room(x, z, q)) continue; used.push([x, z, q]); f(x, z, q); k++; } };
+  // the middle: four towers, a stage and sky bridges
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = a * 17, z = b * 17; put(x, H(x, z) + 9, z, 3.2, 10, 3.2); put(x, H(x, z) + 21, z, 2, 2, 2, PI / 4); put(a * 17, 13, 0, .9, .2, 13.8); if (a > 0) put(0, 13, b * 17, 13.8, .2, .9); }
+  put(0, 24, 0, 6, .3, 6); for (const s of [-1, 1]) { put(s * 5.7, 24.9, 0, .15, .6, 3); put(0, 24.9, s * 5.7, 3, .6, .15); put(s * 9, H(s * 9, 9) + .4, 9, 1.6, .55, .25); put(s * 9, H(s * 9, -9) + .4, -9, 1.6, .55, .25); }
+  place(34, 8.5, (x, z) => { const d = 7 + (R() * 2 | 0), w = 8 + (R() * 4 | 0); house(x, z, w, d, (R() * 4 | 0) * PI / 2 + (R() < .3 ? .4 : 0), { flat: 1, floors: R() < .35 ? 2 : 1, mat: 'plaster' }); });
+  place(46, () => 3 + R() * 3, (x, z, r) => { const h = 4 + R() ** 2 * 15, w = r * .6, y = H(x, z), a = R() * 1.6; put(x, y + h - 1, z, w, h + 1, w, a); if (h > 9) { put(x, y + h * 2 + 1.5, z, w * .55, 1.5, w * .55, a + .78); } });
+  place(36, 5, (x, z) => { const y = H(x, z) + 7 + R() * 14, w = 3.4 + R() * 3, d = 3 + R() * 2.4, a = (R() * 8 | 0) * PI / 8, c = Math.cos(a), s = Math.sin(a); put(x, y, z, w, .25, d, a); for (const q of [-1, 1]) if (R() < .7) put(x + q * (w - .15) * c, y + .8, z - q * (w - .15) * s, .15, .55, d * .6, a); });
+  place(90, 2.2, (x, z) => { const y = H(x, z), a = R() * 3; if (R() < .5) put(x, y + .55, z, 1.7, .6, .2, a); else { const s = .55 + R() * .5; put(x, y + s - .05, z, s, s, s, a); if (R() < .4) put(x + .1, y + s * 2.75 - .05, z, s * .7, s * .75, s * .7, a + .5); } });
+  place(150, 2.4, (x, z) => { const y = H(x, z), h = 1.6 + R() * 1.6, a = R() * 1.5, s = .8 + R() * .7; box('bark', x, y + h - .3, z, .13, h + .3, .13, a); put(x, y + h * 2 + s * .7, z, s, s, s, a, { ghost: 1 }); put(x + s * .7, y + h * 2 + s * 1.9, z - s * .3, s * .55, s * .55, s * .55, a + .6, { ghost: 1 }); trees.push({ x, z }); });
+  nav.fill(0); index(); block(solids); nav0 = nav.slice();
+}
+export function setWorld(v) { v = !!v; if (v === inVR) return; setBuild([]); worlds[+inVR] || keepWorld(+inVR); inVR = v; const w = worlds[+v]; if (w) { LISTS.forEach((a, i) => { a.length = 0; for (const q of w.l[i]) a.push(q); }); heights.set(w.h); nav0 = w.n; } else vrLayout(); S0 = solids.length; B0 = boxes.length; F0 = roofs.length; setBuild([]); }
 export const madeBoxes = () => boxes.slice(B0), madeRoofs = () => roofs.slice(F0);
 export function setBuild(list) {
   solids.length = S0; boxes.length = B0; roofs.length = F0; nav.set(nav0); built = cleanKit(list); ramps = []; loops = []; garages = []; floors = []; arenas = []; R = rng(5);

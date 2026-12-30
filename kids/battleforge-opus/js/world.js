@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as L from './layout.js';
+import { VR, vrWorld, neonBoxes, outline, lineM, glow } from './vr.js';
 export const SUN = new THREE.Vector3(.52, .5, .42).normalize();
 const FOG = new THREE.Color(.62, .70, .78);
 const loader = new THREE.TextureLoader(), coarse = matchMedia('(pointer: coarse)').matches;
@@ -25,10 +26,13 @@ function cloudy(N = 1024) {
 { const C = THREE.ShaderChunk, s = C.shadowmap_pars_fragment, i = s.indexOf('shadow = (', s.indexOf('SHADOWMAP_TYPE_PCF_SOFT')), j = s.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'); if (i > 0 && j > i) C.shadowmap_pars_fragment = s.slice(0, i) + `shadow = mix(mix(texture2DCompare(shadowMap,uv,shadowCoord.z),texture2DCompare(shadowMap,uv+vec2(dx,0.),shadowCoord.z),f.x),mix(texture2DCompare(shadowMap,uv+vec2(0.,dy),shadowCoord.z),texture2DCompare(shadowMap,uv+texelSize,shadowCoord.z),f.x),f.y);\n` + s.slice(j); }
 
 function makeSky() {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { nz, sun: { value: SUN }, t: { value: 0 }, fogc: { value: FOG } },
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { nz, vr: VR.on, sun: { value: SUN }, t: { value: 0 }, fogc: { value: FOG } },
     vertexShader: `varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
-    fragmentShader: `varying vec3 d;uniform vec3 sun,fogc;uniform float t;${NOISE}
-    void main(){vec3 v=normalize(d);float y=max(v.y,0.),s=max(dot(v,sun),0.);
+    fragmentShader: `varying vec3 d;uniform vec3 sun,fogc;uniform float t,vr;${NOISE}
+    void main(){vec3 v=normalize(d);if(vr>.5){float y=max(v.y,0.),a=atan(v.z,v.x);vec3 g=vec3(.05,1.,.42),b=vec3(.03,.42,1.6);vec2 q=vec2(a*24.,asin(clamp(v.y,-1.,1.))*24.);vec2 w=fwidth(q),l=abs(fract(q-.5)-.5)/max(w,vec2(1e-4));float gr=(1.-min(min(l.x,l.y)*.8,1.))*step(max(w.x,w.y),.5);vec2 s=floor(q*9.);float st=step(.9965,h21(s))*smoothstep(.5,.1,length(fract(q*9.)-.5));vec3 c=mix(g,b,clamp(y*2.2+.25*sin(a*2.),0.,1.));gl_FragColor=vec4(c*(exp(-y*16.)*.28+gr*.10*exp(-y*1.5)+st*.9),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    return;}float y=max(v.y,0.),s=max(dot(v,sun),0.);
     vec3 c=mix(fogc*1.05,vec3(.13,.30,.62),pow(y,.52));c+=vec3(1.,.72,.42)*(pow(s,6.)*.16+pow(s,48.)*.35);c=mix(c,vec3(.95,.84,.70),(1.-smoothstep(0.,.22,y))*pow(s*.5+.5,4.)*.5);
     if(v.y>.015){vec2 q=v.xz/(v.y+.13)*1.25+t*.004;float n=fb(q),n2=fb(q+sun.xz*.16);float k=smoothstep(.49,.74,n)*smoothstep(.015,.16,v.y);float lit=clamp(.62+(n-n2)*3.2,0.,1.);
     vec3 cl=mix(vec3(.50,.55,.63),vec3(1.12,1.06,.98),lit)+vec3(1.,.8,.55)*pow(s,10.)*.5;c=mix(c,cl,k*.92);c+=vec3(9.,7.6,5.6)*smoothstep(.9994,.9998,s)*(1.-k);}
@@ -47,11 +51,15 @@ export async function buildWorld(scene, renderer, progress) {
   W.sky = makeSky(); scene.add(W.sky);
   { const s = new THREE.Scene(), k = makeSky(); s.add(k); const g = new THREE.Mesh(new THREE.CircleGeometry(5, 24).rotateX(-Math.PI / 2).translate(0, -.4, 0), new THREE.MeshBasicMaterial({ color: 0x4a4f30 })); s.add(g); const pm = new THREE.PMREMGenerator(renderer); W.env = pm.fromScene(s, 0, .01, 20).texture; scene.environment = W.env; scene.environmentIntensity = .62; }
   const sun = W.sun = new THREE.DirectionalLight(0xffe3bd, 3.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -62; sc.right = sc.top = 62; sc.near = 1; sc.far = 320; sun.shadow.bias = -.0004; sun.shadow.normalBias = .045; scene.add(sun, sun.target);
-  const mats = W.mats = makeMats(T); terrain(scene, W); blocks(scene, mats, L.boxes, L.roofs); plants(scene, W, mats); W.grass = grass(scene, W); extras(scene, mats); zoneWall(scene, W);
+  const mats = W.mats = makeMats(T), real = new THREE.Group(); scene.add(real); terrain(real, W); blocks(real, mats, L.boxes, L.roofs); plants(real, W, mats); W.grass = grass(real, W); extras(real, mats); zoneWall(scene, W);
+  // the VR world is made the first time somebody goes there. The layout has to be switched first
+  let cyber = null; const day = scene.fog.color.clone(); W.vr = false;
+  W.setVR = v => { W.vr = v; if (v && !cyber) { cyber = vrWorld(L); scene.add(cyber); } if (cyber) cyber.visible = v; real.visible = !v; VR.on.value = v ? 1 : 0; lineM.visible = v; scene.fog.color.copy(v ? new THREE.Color(.002, .010, .014) : day); scene.fog.density = v ? .0062 : .0034; scene.environmentIntensity = v ? .12 : .62; sun.intensity = v ? .6 : 3.5; };
   // everything from the map builder sits in one group that is made again after each change
   const made = new THREE.Group(); scene.add(made);
-  W.rebuild = () => { for (const m of [...made.children]) { made.remove(m); m.geometry.dispose(); m.dispose?.(); } blocks(made, mats, L.madeBoxes(), L.madeRoofs()); stunts(made, mats); W.rebare(); };
+  W.rebuild = () => { for (const m of [...made.children]) { made.remove(m); m.geometry.dispose(); m.dispose?.(); } if (W.vr) { neonBoxes(made, L.madeBoxes()); blocks(made, vrMats ||= Object.fromEntries([...Object.keys(mats).filter(k => k !== 'flame'), 'wood2', 'paint2', 'steel2', 'sand'].map(k => [k, glow(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), 6)])), [], L.madeRoofs()); stunts(made, vrMats); outline(made); } else { blocks(made, mats, L.madeBoxes(), L.madeRoofs()); stunts(made, mats); W.rebare(); } }; let vrMats = null;
   W.update = (cam, t) => {
+    VR.t.value = t % 6000; if (W.vr) { W.sky.position.copy(cam.position); W.wind.value = t; for (const o of cyber.userData.sky) o.rotation.set(t * o.userData.s, t * o.userData.s * 1.3, 0); return; }
     W.wind.value = t; W.sky.material.uniforms.t.value = t; W.sky.position.copy(cam.position);
     // keep the shadow map centred ahead of the viewer, moving in whole texels so edges do not shimmer
     const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion); f.y = 0; f.normalize(); const c = cam.position.clone().addScaledVector(f, 34), tx = 124 / sun.shadow.mapSize.x;
