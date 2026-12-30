@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'attack-of-the-poodles':('Attack of the Poodles','Poodles','#0b5fc4','#ffc400','🐩','Dodge poodles in a maze, find the keys and save 5 kittens'),
 'evil-babysitter-escape':('Evil Babysitter Escape','Babysitter','#a81f5c','#ffd83d','👶','You are the baby! Find 3 keys, leave the house and beat 20 rooms'),
 'dog-pound-breakout':('Dog Pound Breakout','Dog Pound','#0d6c74','#ffc22e','🐾','You are the dog! Climb the tower, save 8 puppies and slide home'),
 'games-in-the-city':('Games in the City','City Games','#7b3fc4','#ffd23f','👑','A princess, a secret castle, animals to ride and four vehicle shops'),
