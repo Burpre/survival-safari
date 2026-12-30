@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'rainbow-city-monster-attack':('Rainbow City Monster Attack','Rainbow City','#b03fa8','#ffd23f','🌈','A princess, a huge pool, zip lines and silly monsters'),
 'giant-treehouse-tag':('Giant Treehouse Tag','Treehouse Tag','#13805a','#ffd23c','🌳','Tag, zip lines and imposters in a massive tree house'),
 'dog-police-escape':('Dog Police Escape','Dog Police','#1f4fd8','#7fd6f7','🐶','Break out of the cage and run 40 levels'),
 'kingdom-city':('Kingdom City','Kingdom City','#7a3fc4','#ffd76a','🏰','Castles, a playground and big monsters'),
@@ -14,7 +15,7 @@ G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page
 'battleforge-opus':('Battleforge Opus','Battleforge','#3d4a35','#c9b98a','🪖','You against 99 computer players'),
 'blend-and-bounce':('Blend and Bounce','Blend Bounce','#ff3d7f','#ffd12e','🦎','Hide and seek with paint and trampolines'),
 'moonbell-ronin':('Moonbell Ronin','Moonbell','#2b2a63','#ff9ad0','🐱','A cat with swords, shields and powers')}
-LIBS=[('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js','../lib/three-147.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','../lib/three-160.js'),('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','../lib/three-128.js'),('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','../lib/three-170.module.js'),('"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"','"three/addons/utils/":"../lib/"')]
+LIBS=[('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js','../lib/three-147.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','../lib/three-160.js'),('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','../lib/three-128.js'),('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','../lib/three-170.module.js'),('"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"','"three/addons/utils/":"../lib/"'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js','../lib/three-160.module.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','../lib/addons-160/')]
 SW='''// Offline cache for one game. V changes whenever the game changes.
 const P='kids-%s-',V=P+'%s',CORE=%s;
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
@@ -73,6 +74,7 @@ if __name__=='__main__':
             open(o+'/index.html','w').write(t)
         libs=['../lib/'+x for x in re.findall(r'\.\./lib/([\w.-]+\.js)',open(o+'/index.html').read())]
         if k=='battleforge-opus':libs.append('../lib/BufferGeometryUtils.js')
+        if k=='rainbow-city-monster-attack':libs+=['../lib/addons-160/utils/BufferGeometryUtils.js','../lib/addons-160/geometries/RoundedBoxGeometry.js']
         finish(o,k,n,s,c,libs)
     cards=''.join(f'<a href="{k}/" style="--c:{c};--d:{c2}"><img src="{k}/icon-192.png" alt="" width="84" height="84"><span><b>{n}</b>{d}</span></a>' for k,(n,s,c,c2,e,d) in G.items())
     open(HERE+'/index.html','w').write('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Our Games</title>\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'+head('Our Games','Our Games','#12324a','Games to play on your phone')+'''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700&display=swap">
