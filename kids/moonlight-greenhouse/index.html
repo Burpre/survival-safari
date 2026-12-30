@@ -38,6 +38,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #view2{pointer-events:auto;min-height:44px;padding:6px 14px;border-radius:16px;background:var(--glow);font-size:15px;line-height:1.1}
 #comp{position:absolute;left:50%;top:112px;width:76px;height:76px;margin-left:-38px;border-radius:50%;background:#3b1d2a99}
 #comp svg{position:absolute;inset:0}
+#mapB{position:absolute;left:14px;top:108px;z-index:3;padding:4px;border-radius:14px;background:#3b1d2ae0;color:var(--ink);pointer-events:auto;line-height:0}
+#map{display:block;width:112px;height:112px;border-radius:10px}
+#key{display:none}
+#mapB.big{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px;border-radius:24px;background:#3b1d2a}
+#mapB.big #map{width:min(78vw,50vh);height:min(78vw,50vh)}
+#mapB.big #key{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px;font-size:15px;line-height:1.2;text-align:left}
+#key i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.5px solid #fff}
+#key b{grid-column:1/-1;text-align:center;color:var(--glow)}
 #peek{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 34% at 50% 48%,#0000 62%,#062b29 100%);opacity:0;transition:opacity .2s}
 #hint{position:absolute;right:20px;bottom:134px;width:190px;text-align:right;font-weight:700;text-shadow:0 1px 6px #000}
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:20px 20px 30px;gap:12px;background:linear-gradient(#3b1d2a00 5%,#3b1d2acc 48%,#3b1d2a 80%);overflow:auto}
@@ -55,6 +63,7 @@ h1{font:900 clamp(38px,11vw,68px)/.95 Grandstander,sans-serif;margin:0;color:var
 <div id="dark"></div>
 <div id="hud" hidden>
   <div id="top"><div class="chip"><span id="hearts"></span><div id="stam"><i></i></div></div><button id="view2">View</button><div class="chip" id="count"></div></div>
+  <button id="mapB" aria-label="Map. Tap to make it bigger"><canvas id="map"></canvas><span id="key"><span><i style="background:#2f9bff"></i>You</span><span><i style="background:#ffe600"></i>Glow-seed</span><span><i style="background:#ff4fd0"></i>Moonflower</span><span><i style="background:#e01030"></i>Monster</span><span><i style="background:#ff8a1f"></i>Leaf pile</span><span><i style="background:#fff"></i>Berries</span><b>Game paused. Tap to go back</b></span></button>
   <div id="comp" aria-hidden="true"><svg id="cGo" viewBox="-38 -38 76 76"><path d="M0-33 13-9 0-15-13-9Z" fill="#ffe05c"/></svg><svg id="cBad" viewBox="-38 -38 76 76"><circle cy="-27" r="7" fill="#ff3b30" stroke="#fff" stroke-width="2"/></svg></div>
   <div id="hint">Drag here to look around</div>
   <div id="msg" role="status"></div>
@@ -63,7 +72,7 @@ h1{font:900 clamp(38px,11vw,68px)/.95 Grandstander,sans-serif;margin:0;color:var
 </div>
 <div id="menu" class="panel">
   <h1 id="title">Moonlight Greenhouse</h1>
-  <p id="sub">Bring glow-seeds to the big moonflower, up to 4 at a time. Tap Hide anywhere to become a mushroom, then stand still! Leaf piles work too. The arrow shows the way, and the red dot is a monster!</p>
+  <p id="sub">Bring glow-seeds to the big moonflower, up to 4 at a time. Tap Hide anywhere to become a mushroom, then stand still! Leaf piles work too. Tap the little map to see everything!</p>
   <div id="who">
     <div><b style="color:#ff7fb4">Snaggle</b> has three eyes. Stay out of his yellow light.</div>
     <div><b style="color:#ffb35c">Harken</b> has no eyes but hears you run. Walk softly.</div>
@@ -251,7 +260,7 @@ function build(){
  foes=NIGHTS[night].who.map((k,i)=>{const m=MAKE[k](),g=new T.Object3D();g.position.set(pos(spots[i][0]),0,pos(spots[i][1]));m.position.copy(g.position);level.add(m);return{k,g,m,seed:i*2.3,path:[],mode:'wander',t:k==='tumble'?9:0}});
  cull()}
 function cull(){const h=hero.position;for(const c of chunks)c.visible=Math.hypot(c.userData.x-h.x,c.userData.z-h.z)<25;for(const o of piles)o.visible=near(o,24)}
-function start(){build();hearts=3;planted=carry=0;stamina=1;hidden=null;safe=3;time=0;hero.position.set(0,0,2.4);cam.position.set(0,14,14);state='play';$('menu').hidden=true;$('hud').hidden=false;yaw=face=Math.PI;pitch=0;setView();hud();say(['Night 1: Snaggle is awake','Night 2: shh… Harken is listening','Night 3: listen for the bells!','Night 4: Snaggle brought his brother','Night 5: everybody is awake!'][night],3)}
+function start(){build();mapBase();bigMap(false);hearts=3;planted=carry=0;stamina=1;hidden=null;safe=3;time=0;hero.position.set(0,0,2.4);cam.position.set(0,14,14);state='play';$('menu').hidden=true;$('hud').hidden=false;yaw=face=Math.PI;pitch=0;setView();hud();say(['Night 1: Snaggle is awake','Night 2: shh… Harken is listening','Night 3: listen for the bells!','Night 4: Snaggle brought his brother','Night 5: everybody is awake!'][night],3)}
 
 /* ---------- sound ---------- */
 let ac;function snd(f,d=.15,type='sine',v=.12,to=f,wait=0){if(!ac)return;const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
@@ -260,7 +269,7 @@ const chime=(...n)=>n.forEach((f,i)=>snd(f,.35,'triangle',.13,f,i*.09));
 /* ---------- controls ---------- */
 const keys={},joy={x:0,y:0,id:null};let runBtn=false;
 const KEY={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'al',KeyA:'l',ArrowRight:'ar',KeyD:'r',ShiftLeft:'run',ShiftRight:'run'};
-addEventListener('keydown',e=>{if(KEY[e.code]){keys[KEY[e.code]]=1;if(state==='play')e.preventDefault()}if(e.code==='KeyV'&&!e.repeat&&state==='play')flip();if(e.code==='Space'&&!e.repeat&&state==='play'){e.preventDefault();hideKey()}});
+addEventListener('keydown',e=>{if(KEY[e.code]){keys[KEY[e.code]]=1;if(state==='play')e.preventDefault()}if(e.code==='KeyM'&&!e.repeat&&state==='play')bigMap(!big);if(e.code==='KeyV'&&!e.repeat&&state==='play')flip();if(e.code==='Space'&&!e.repeat&&state==='play'){e.preventDefault();hideKey()}});
 addEventListener('keyup',e=>{if(KEY[e.code])keys[KEY[e.code]]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;runBtn=false;$('run').classList.remove('on');look=null;release()});
 function setView(){size();$('comp').hidden=!fp;$('hint').hidden=!fp||looked;$('view2').innerHTML=fp?'Sky<br>view':'Eye<br>view';if(!fp&&state==='play')cam.position.set(hero.position.x,13,hero.position.z+7.5)}
@@ -276,7 +285,7 @@ for(const t of['pointerup','pointercancel','lostpointercapture'])rb.addEventList
 $('hide').addEventListener('pointerdown',hideKey);addEventListener('contextmenu',e=>e.preventDefault());
 
 const near=(o,r)=>Math.hypot(o.position.x-hero.position.x,o.position.z-hero.position.z)<r;
-function hideKey(){if(state!=='play')return;if(hidden){hidden=null;snd(300,.12,'triangle',.1,500);return}
+function hideKey(){if(state!=='play'||big)return;if(hidden){hidden=null;snd(300,.12,'triangle',.1,500);return}
  const p=piles.find(p=>near(p,1.7));
  if(foes.some(f=>f.mode==='chase'&&near(f.g,3)))return say('Too close! Run first!',1.2);
  hidden=p||'cap';letGo=false;pop=0;if(p)hero.position.set(p.position.x,0,p.position.z);else say('You are a mushroom! Stand still',1.6);snd(500,.15,'triangle',.1,220);foes.forEach(f=>{if(f.mode==='chase'){f.mode='look';f.t=3}})}
@@ -312,10 +321,20 @@ const NAME={moss:'Snaggle',hush:'Harken',tumble:'Rollipede'};
 function caught(f){hidden=null;hearts--;carry&&dropAll();safe=3;shake=1;snd(520,.45,'triangle',.14,150);foes.forEach(o=>{o.mode='wander';o.path=[];if(o.k==='tumble')o.t=10});
  hud();if(hearts<=0)return end(false,f);yaw=face=Math.PI;pitch=0;say(NAME[f.k]+' got you! Back to the flower',2.4);hero.position.set(0,0,2.4)}
 let held=[];function dropAll(){held.forEach(s=>s.visible=true);held=[];carry=0}
-function end(win,f){body.visible=true;cap.visible=false;state='over';hand.visible=false;$('peek').style.opacity=0;look=null;size();held=[];$('hud').hidden=true;release();$('menu').hidden=false;$('who').hidden=true;$('go').textContent=win?(night<4?'Next night':'Play again'):'Try again';
+function end(win,f){bigMap(false);body.visible=true;cap.visible=false;state='over';hand.visible=false;$('peek').style.opacity=0;look=null;size();held=[];$('hud').hidden=true;release();$('menu').hidden=false;$('who').hidden=true;$('go').textContent=win?(night<4?'Next night':'Play again'):'Try again';
  $('title').textContent=win?(night<4?'The petals glow!':'Moonflower awake!'):'Caught!';
  $('sub').textContent=win?(night<4?`You finished night ${night+1}. Somebody new is waking up…`:'You finished all five nights. The greenhouse is safe, and the creatures are fast asleep.'):`${NAME[f.k]} carried you back to the garden gate. You planted ${planted} of ${NIGHTS[night].seeds}.`;
  if(win){chime(523,659,784,1047,1319);if(night<4){night++;best=Math.max(best,night);try{localStorage.setItem('mg-night',best)}catch(e){}}else night=0}picks()}
+
+/* ---------- mini map ---------- */
+const mc=$('map'),mx=mc.getContext('2d'),MP=22,base=document.createElement('canvas');mc.width=mc.height=base.width=base.height=N*MP;let big=false;
+function mapBase(){const x=base.getContext('2d');x.fillStyle='#a9dc7c';x.fillRect(0,0,N*MP,N*MP);for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(map[r][c]){x.fillStyle='#2f5a35';x.fillRect(c*MP,r*MP,MP,MP)}}
+function drawMap(){const at=v=>(v/S+N/2)*MP,z=big?.62:1,dot=(p,R,col,line='#3b1d2a')=>{mx.beginPath();mx.arc(at(p.x),at(p.z),R*z,0,7);mx.fillStyle=col;mx.fill();mx.lineWidth=3*z;mx.strokeStyle=line;mx.stroke()};
+ mx.drawImage(base,0,0);for(const p of piles)dot(p.position,11,'#ff8a1f');dot(flower.position,25,'#ff4fd0','#fff');for(const b of berries)if(b.visible)dot(b.position,13,'#fff','#e01030');for(const q of seeds)if(q.visible)dot(q.position,15,'#ffe600');
+ for(const f of foes)dot(f.g.position,(f.mode==='chase'?22+Math.sin(time*12)*4:19),'#e01030','#fff');
+ const h=hero.position;mx.save();mx.translate(at(h.x),at(h.z));mx.scale(z,z);mx.rotate(Math.PI-(fp?yaw:face));mx.beginPath();mx.moveTo(0,-32);mx.lineTo(21,22);mx.lineTo(0,11);mx.lineTo(-21,22);mx.closePath();mx.fillStyle='#2f9bff';mx.fill();mx.lineWidth=5;mx.strokeStyle='#fff';mx.stroke();mx.restore()}
+function bigMap(b){big=b;$('mapB').classList.toggle('big',b);if(b){release();look=null;runBtn=false;$('run').classList.remove('on')}drawMap()}
+$('mapB').addEventListener('click',()=>{bigMap(!big);$('mapB').blur()});
 
 /* ---------- loop ---------- */
 const block=(x,z)=>{const r=.5;for(const a of[-r,r])for(const b of[-r,r])if(!open(cell(x+a),cell(z+b)))return true;return Math.hypot(x,z)<1.65};
@@ -345,7 +364,7 @@ function step(dt){time+=dt;safe=Math.max(0,safe-dt);const h=hero.position;
  const danger=foes.some(f=>f.mode==='chase')?.3+Math.sin(time*5)*.08:0;$('dark').style.opacity=Math.max(danger,shake*.4)}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0,fc=0,ft=0,tuned=false;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(state==='play')step(dt);else{$('dark').style.opacity=0;time+=dt;foes.forEach(f=>animate(f,dt))}
+ if(state==='play'){if(!big){step(dt);if(state==='play')drawMap()}}else{$('dark').style.opacity=0;time+=dt;foes.forEach(f=>animate(f,dt))}
  swarm(time);if(state==='play'&&!tuned&&dt>0&&++fc>30){ft+=dt;if(fc>90){tuned=true;if(ft/60>.03){ren.setPixelRatio(1);moon.shadow.mapSize.set(512,512);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}size()}}}
  shake=Math.max(0,shake-dt*2);const h=hero.position;
  if(state==='play'&&fp){const bob=calm||hidden?0:Math.abs(Math.sin(walk))*.05*Math.min(1,Math.hypot(vx,vz)),sw=calm?0:Math.sin(walk)*.018;eyeY+=((hidden==='cap'?.85:hidden?1:1.3)-eyeY)*Math.min(1,dt*10);const j=calm?0:rnd(-.05,.05)*shake;
