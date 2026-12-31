@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blood Hole Diamond</title>
+<meta name="robots" content="noindex"><meta name="description" content="Swords, magic and 48 pistols! Explore seven lands and hunt for one hidden diamond"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#6e1024"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blood Diamond"><meta property="og:title" content="Blood Hole Diamond"><meta property="og:description" content="Swords, magic and 48 pistols! Explore seven lands and hunt for one hidden diamond"><script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@500;700&display=swap">
+<style>
+:root{--night:#1d0710;--wine:#3b0c1c;--bone:#f6e9d6;--blood:#ff2f4c;--mana:#58c8ff;--gold:#ffd35a;--leaf:#7fe06a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--bone);color-scheme:dark;font:500 17px/1.35 Grenze,Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;margin:0;line-height:1;font-weight:800}
+canvas{display:block}#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(56px + var(--st)) calc(24px + var(--sr)) calc(26px + var(--sb)) calc(24px + var(--sl));background:linear-gradient(#1d0710d9,#1d071000 38%,#1d071000 55%,#1d0710ee);z-index:20}
+#title h1{font-size:clamp(50px,13vw,104px);line-height:.86;text-shadow:0 3px 0 #7a0f26,0 10px 30px #000a}
+#title p{margin:12px 0 0;max-width:30ch;font-size:19px;text-shadow:0 1px 4px #000}
+.go{display:flex;flex-wrap:wrap;gap:10px;max-width:560px}
+.big{min-height:56px;padding:8px 26px;border:0;border-radius:6px;background:var(--blood);color:#2a040c;font-weight:700;font-size:21px;box-shadow:0 4px 0 #8a1024}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #8a1024}.big.alt{background:var(--bone);box-shadow:0 4px 0 #9c8a72}
+@media(max-height:480px){#title{padding-top:calc(20px + var(--st))}#title h1{font-size:54px}}
+</style>
+<section id="title"><div><h1>Blood Hole<br>Diamond</h1><p>Somewhere in a huge wild land, one hole hides a diamond. Nobody has ever found it.</p></div><div class="go" id="go"><p id="load">Building the world…</p></div></section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;text-shadow:0 1px 3px #000c}
+#bars{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));width:min(210px,46vw)}
+.bar{height:13px;background:#1a060cb8;border-radius:3px;margin-bottom:4px;overflow:hidden;position:relative}.bar i{display:block;height:100%;width:100%;background:var(--blood);transition:width .12s}.bar.m{height:9px}.bar.m i{background:var(--mana)}.bar.s{height:5px}.bar.s i{background:var(--leaf)}.bar.x{height:4px}.bar.x i{background:var(--gold)}
+#lv{font-size:15px;display:flex;gap:10px}
+#quest{margin-top:6px;font-size:15px;line-height:1.2;max-width:200px}#quest b{display:block;color:var(--gold)}
+#mini{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));width:104px;height:104px;border-radius:50%;border:3px solid var(--bone);background:#1a060c;pointer-events:auto;padding:0;overflow:hidden}#mini canvas{width:100%;height:100%}
+#pause{position:absolute;right:calc(124px + var(--sr));top:calc(12px + var(--st));width:46px;height:46px;border:0;border-radius:6px;background:#1a060ca8;pointer-events:auto;display:grid;place-items:center}
+#heart{position:absolute;right:calc(12px + var(--sr));top:calc(122px + var(--st));width:104px;text-align:center;font-size:14px;line-height:1.1}#heart svg{width:34px;fill:var(--blood);display:block;margin:0 auto}
+#boss{position:absolute;top:calc(12px + var(--st));left:50%;translate:-50% 0;width:min(380px,36vw);text-align:center;font-size:16px}
+@media(max-width:640px){#boss{top:calc(178px + var(--st));width:70vw}}
+#msg{position:absolute;left:50%;top:30%;translate:-50% 0;text-align:center;width:min(90vw,560px);font:800 34px/1 "Grenze Gotisch",serif;transition:opacity .4s;opacity:0}#msg small{display:block;font:500 18px/1.25 Grenze,serif;margin-top:6px}
+#toast{position:absolute;left:50%;bottom:calc(250px + var(--sb));translate:-50% 0;text-align:center;width:min(70vw,420px);font-size:17px}
+@media(max-height:480px){#toast{bottom:84px}#msg{top:20%}}
+#toast div{animation:up 3s forwards}@keyframes up{0%{opacity:0;transform:translateY(8px)}8%,75%{opacity:1;transform:none}100%{opacity:0}}
+#x{position:absolute;left:50%;top:50%;width:22px;height:22px;translate:-50% -50%}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 90px 20px #ff2f4c;opacity:0}
+.dn{position:absolute;left:0;top:0;font-weight:700;font-size:20px;will-change:transform;opacity:0}
+#use{position:absolute;left:50%;bottom:calc(196px + var(--sb));translate:-50% 0;pointer-events:auto;border:0;border-radius:6px;background:var(--bone);color:#2a0a12;font-weight:700;font-size:18px;min-height:48px;padding:6px 20px;box-shadow:0 3px 0 #9c8a72;text-shadow:none;width:max-content;max-width:70vw}
+@media(max-height:480px){#use{bottom:26px;max-width:30vw}}
+.chips{position:absolute;display:flex;gap:8px;pointer-events:auto}
+.chip{border:0;border-radius:8px;background:#1a060cb8;height:52px;padding:0 10px;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.1;text-align:left;text-shadow:none}.chip svg{width:46px;height:30px}.chip.sp svg,.chip.po svg{width:26px;height:26px}
+#cG u{text-decoration:none;display:block}
+.chips{left:calc(12px + var(--sl));bottom:calc(12px + var(--sb))}
+.touch .chips{bottom:calc(190px + var(--sb));flex-direction:column;align-items:flex-start}
+@media(max-width:560px) and (min-height:481px){.touch .chip{height:46px;padding:0 8px}.touch .chip.sp span{display:none}.touch #cG{flex-direction:column;height:auto;padding:5px 8px;gap:0;font-size:14px}.touch #cG span{max-width:58px;text-align:center}.touch #cG u{display:none}}
+@media(max-height:480px){.touch .chips{flex-direction:row;bottom:calc(8px + var(--sb));left:50%;translate:-50% 0}.touch #use{bottom:70px}#quest{font-size:14px}}
+#pad{display:none}.touch #pad{display:block}.touch #x{opacity:.8}
+#pad button{position:absolute;border:0;border-radius:50%;background:#1a060c8c;border:2px solid #f6e9d666;width:58px;height:58px;display:grid;place-items:center;pointer-events:auto;touch-action:none}#pad svg{width:28px;height:28px;fill:var(--bone)}#pad button.on{background:#ff2f4cb0}
+#pad #bF{width:84px;height:84px;right:calc(16px + var(--sr));bottom:calc(30px + var(--sb));background:#ff2f4c90}#pad #bF svg{width:42px;height:42px}
+#pad #bS{right:calc(108px + var(--sr));bottom:calc(20px + var(--sb))}#pad #bM{right:calc(100px + var(--sr));bottom:calc(90px + var(--sb))}#pad #bJ{right:calc(30px + var(--sr));bottom:calc(124px + var(--sb))}#pad #bG{right:calc(174px + var(--sr));bottom:calc(20px + var(--sb))}
+#stick{position:absolute;width:112px;height:112px;border-radius:50%;border:2px solid #f6e9d655;background:#1a060c50;translate:-50% -50%;left:calc(84px + var(--sl));bottom:calc(-20px + var(--sb))}#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#f6e9d6a0}
+.cd{position:relative}.cd::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000a;transform:scaleY(var(--k,0));transform-origin:bottom}
+</style>
+<div id="hud" hidden>
+ <div id="hurt"></div>
+ <div id="bars"><div class="bar"><i id="hp"></i></div><div class="bar m"><i id="mp"></i></div><div class="bar s"><i id="stm"></i></div><div class="bar x"><i id="xp"></i></div><div id="lv"></div><div id="quest"></div></div>
+ <button id="mini" aria-label="Open the map"><canvas id="mc" width="208" height="208"></canvas></button>
+ <button id="pause" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="#f6e9d6"><path d="M3 5h18v3H3zM3 11h18v3H3zM3 17h18v3H3z"/></svg></button>
+ <div id="heart" hidden><svg viewBox="0 0 24 24"><path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z"/></svg><span></span></div>
+ <div id="boss" hidden><span></span><div class="bar"><i></i></div></div>
+ <svg id="x" viewBox="0 0 22 22" stroke="#fff" stroke-width="2" fill="none"><path d="M11 1v6M11 15v6M1 11h6M15 11h6"/></svg>
+ <div id="nums"></div><div id="msg"></div><div id="toast" aria-live="polite"></div>
+ <button id="use" hidden></button>
+ <div class="chips"><button class="chip" id="cG" aria-label="Next gun"></button><button class="chip sp cd" id="cS" aria-label="Next spell"></button><button class="chip po" id="cP" aria-label="Drink health potion"></button></div>
+ <div id="pad"><div id="stick"><i></i></div>
+  <button id="bG" aria-label="Shield"><svg viewBox="0 0 24 24"><path d="M12 2l9 3v7c0 5-4 8-9 10-5-2-9-5-9-10V5z"/></svg></button>
+  <button id="bS" aria-label="Sword"><svg viewBox="0 0 24 24"><path d="M21 2l-1 5L9 17l-2-2L17 4zM5 14l5 5-2 1-1-1-4 4-2-2 4-4-1-1z"/></svg></button>
+  <button id="bM" class="cd" aria-label="Magic"><svg viewBox="0 0 24 24"><path d="M12 1l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/></svg></button>
+  <button id="bJ" aria-label="Jump, press twice to dash"><svg viewBox="0 0 24 24"><path d="M12 3l9 10h-5v8H8v-8H3z"/></svg></button>
+  <button id="bF" aria-label="Shoot"><svg viewBox="0 0 24 24"><path d="M2 7h20v5H11l-2 7H3l2-7H2z"/></svg></button></div>
+</div>
+
+<style>
+#menu{position:fixed;inset:0;z-index:15;background:var(--night);display:flex;flex-direction:column;padding:calc(10px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl))}
+#menu>header{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:1100px;width:100%;margin:0 auto}#menu h2{font-size:34px}
+#tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:1100px;width:100%;margin:8px auto 0;flex:none}
+#tabs button{flex:none;min-height:46px;border:0;background:none;padding:0 14px;font-size:18px;border-radius:6px 6px 0 0}#tabs button.on{background:var(--wine);color:var(--gold);font-weight:700}
+#body{flex:1;overflow-y:auto;background:var(--wine);margin:0 calc(-14px - var(--sr)) 0 calc(-14px - var(--sl));padding:16px calc(14px + var(--sr)) calc(28px + var(--sb)) calc(14px + var(--sl));-webkit-overflow-scrolling:touch}
+#body>*{max-width:1072px;margin-inline:auto}
+.b{min-height:46px;border:0;border-radius:6px;background:var(--bone);color:#2a0a12;font-weight:700;padding:6px 16px}.b[disabled]{background:#6b3a48;color:#e0c4c0;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{background:var(--night);border:2px solid transparent;border-radius:8px;padding:10px;text-align:left;line-height:1.2;font-size:15px}.card.on{border-color:var(--gold)}.card svg{width:84px;height:52px;display:block}.card b{display:block;font-size:17px}.card.no{opacity:.45}
+.card.sp svg{width:36px;height:36px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f6e9d626}.row>div{flex:1}.row b{font-size:19px;display:block}
+#body h3{font-size:26px;margin:18px auto 8px}#body h3:first-child{margin-top:0}#body p{margin:0 auto 10px}
+#map{display:block;width:min(100%,640px);aspect-ratio:1;touch-action:manipulation}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-top:8px!important}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+input[type=range]{width:130px;accent-color:var(--blood)}
+#ask{position:fixed;inset:0;z-index:30;background:#12030af0;display:grid;place-items:center;padding:24px;overflow:auto;text-align:center}#ask>div{max-width:480px}#ask h2{font-size:clamp(38px,9vw,60px);color:var(--bone)}#ask p{font-size:19px}#ask .go{justify-content:center;margin:18px auto 0}
+</style>
+<section id="menu" hidden><header><h2 id="mt"></h2><button class="b" id="close">Play</button></header><nav id="tabs"></nav><div id="body"></div></section>
+<section id="ask" hidden><div></div></section>
+
+<script src="../lib/three-160.js"></script>
+<script src="world.js"></script>
+<script src="actors.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
