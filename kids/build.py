@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'tiny-planets':('Tiny Planets','Tiny Planets','#2b3fbf','#ffd23f','🪐','Run right around 11 little planets, even upside down, and light the fireworks'),
 'elemental-target-practice':('Elemental Target Practice','Target Practice','#a8431a','#8fdcff','🎯','Hit ice, fire and earth targets, win new guns and play with a controller'),
 'toy-soldier-battle':('Toy Soldier Battle','Toy Soldiers','#4b6b1f','#ffc21f','🎖️','Step inside your toy soldiers and out-think the black army in a 3D sandbox'),
 'hot-dog-escape':('Hot Dog Escape','Hot Dog','#b81d14','#ffc81f','🌭','A sausage dog that stretches! Escape the giant kitchen and fly home'),
