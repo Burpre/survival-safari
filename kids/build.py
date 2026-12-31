@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'robot-teleport-arena':('Robot Teleport Arena','Robot Arena','#0f6f86','#ffcf2e','🤖','Design a robot, build it in your garage, then teleport in, fly and fight for Blue team'),
 'blood-hole-diamond':('Blood Hole Diamond','Blood Diamond','#6e1024','#ff4a5e','💎','Swords, magic and 48 pistols! Explore seven lands and hunt for one hidden diamond'),
 'tower-defender':('Tower Defender','Tower Defender','#1c5fb8','#ffd21f','🏰','Guard a massive mansion with 1,000 of every trap, super gear and a shop'),
 'alien-ship-2':('Alien Ship Apocalypse 2','Alien Ship 2','#7a1f80','#ffb52e','🐙','The aliens sent their cousins! Beat 40 rounds, grow a log lodge and stop Captain Tangle'),
