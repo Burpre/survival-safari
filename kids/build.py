@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'shark-pick':('Shark Pick','Shark Pick','#0d4a57','#e0402c','🦈','One player is the shark! Fish for harpoons and patch your boat on a stormy sea'),
 'hero-training':('Hero Training','Hero Training','#b3301c','#ffc814','🌪️','Escape, climb and rescue your way through 12 disasters with a new map every time'),
 'tiny-planets':('Tiny Planets','Tiny Planets','#2b3fbf','#ffd23f','🪐','Run right around 11 little planets, even upside down, and light the fireworks'),
 'elemental-target-practice':('Elemental Target Practice','Target Practice','#a8431a','#8fdcff','🎯','Hit ice, fire and earth targets, win new guns and play with a controller'),
@@ -30,7 +31,7 @@ G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page
 'battleforge-opus':('Battleforge Opus','Battleforge','#3d4a35','#c9b98a','🪖','You against 99 computer players'),
 'blend-and-bounce':('Blend and Bounce','Blend Bounce','#ff3d7f','#ffd12e','🦎','Hide and seek with paint and trampolines'),
 'moonbell-ronin':('Moonbell Ronin','Moonbell','#2b2a63','#ff9ad0','🐱','A cat with swords, shields and powers')}
-LIBS=[('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js','../lib/three-147.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','../lib/three-160.js'),('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','../lib/three-128.js'),('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','../lib/three-170.module.js'),('"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"','"three/addons/utils/":"../lib/"'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js','../lib/three-160.module.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','../lib/addons-160/')]
+LIBS=[('https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js','../lib/three-150.js'),('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js','../lib/three-147.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','../lib/three-160.js'),('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','../lib/three-128.js'),('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','../lib/three-170.module.js'),('"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"','"three/addons/utils/":"../lib/"'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js','../lib/three-160.module.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','../lib/addons-160/')]
 SW='''// Offline cache for one game. V changes whenever the game changes.
 const P='kids-%s-',V=P+'%s',CORE=%s;
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
@@ -86,6 +87,7 @@ if __name__=='__main__':
             t=re.sub(r'<meta name="claude:search"[^>]*>\n?','',t)
             i=t.index('</title>')+8;t=t[:i]+'\n'+head(n,s,c,d)+t[i:]
             if k=='games-in-the-city':t=t.replace('</head>','<style>[data-o=multi]{display:none!important}</style></head>') # needs Claude's servers
+            if k=='shark-pick':t=t.replace('</head>','<style>#multi{display:none!important}.two{grid-template-columns:1fr!important}</style></head>') # needs Claude's servers
             if k=='battleforge-opus':t=t.replace('</head>','<style>#friendsB{display:none!important}</style></head>') # needs Claude's servers
             open(o+'/index.html','w').write(t)
         libs=['../lib/'+x for x in re.findall(r'\.\./lib/([\w.-]+\.js)',open(o+'/index.html').read())]
