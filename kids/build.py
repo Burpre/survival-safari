@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'alien-ship-apocalypse':('Alien Ship Apocalypse','Alien Ship','#8a4a1c','#a6f04b','👽','Beat 40 rounds of silly aliens, grow a house in the forest and find their ship'),
 'rainbow-roads':('Rainbow Roads','Rainbow Roads','#6a2bd0','#ffd33d','🌈','Jump through 60 cloud levels and drive on rainbow roads to a big surprise'),
 'shark-pick':('Shark Pick','Shark Pick','#0d4a57','#e0402c','🦈','One player is the shark! Fish for harpoons and patch your boat on a stormy sea'),
 'hero-training':('Hero Training','Hero Training','#b3301c','#ffc814','🌪️','Escape, climb and rescue your way through 12 disasters with a new map every time'),
@@ -32,7 +33,7 @@ G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page
 'battleforge-opus':('Battleforge Opus','Battleforge','#3d4a35','#c9b98a','🪖','You against 99 computer players'),
 'blend-and-bounce':('Blend and Bounce','Blend Bounce','#ff3d7f','#ffd12e','🦎','Hide and seek with paint and trampolines'),
 'moonbell-ronin':('Moonbell Ronin','Moonbell','#2b2a63','#ff9ad0','🐱','A cat with swords, shields and powers')}
-LIBS=[('https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js','../lib/three-150.js'),('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js','../lib/three-147.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','../lib/three-160.js'),('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','../lib/three-128.js'),('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','../lib/three-170.module.js'),('"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"','"three/addons/utils/":"../lib/"'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js','../lib/three-160.module.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','../lib/addons-160/')]
+LIBS=[('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','../lib/three-159.js'),('https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js','../lib/three-150.js'),('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js','../lib/three-147.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','../lib/three-160.js'),('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','../lib/three-128.js'),('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','../lib/three-170.module.js'),('"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"','"three/addons/utils/":"../lib/"'),('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js','../lib/three-160.module.js'),('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/','../lib/addons-160/')]
 SW='''// Offline cache for one game. V changes whenever the game changes.
 const P='kids-%s-',V=P+'%s',CORE=%s;
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
