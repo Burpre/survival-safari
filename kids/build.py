@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'elemental-target-practice':('Elemental Target Practice','Target Practice','#a8431a','#8fdcff','🎯','Hit ice, fire and earth targets, win new guns and play with a controller'),
 'toy-soldier-battle':('Toy Soldier Battle','Toy Soldiers','#4b6b1f','#ffc21f','🎖️','Step inside your toy soldiers and out-think the black army in a 3D sandbox'),
 'hot-dog-escape':('Hot Dog Escape','Hot Dog','#b81d14','#ffc81f','🌭','A sausage dog that stretches! Escape the giant kitchen and fly home'),
 'sky-block-war':('Sky Block War','Sky Block War','#0f6fc0','#ff3b48','⚔️','Break your magic block, build bridges and win the war in the red zone'),
@@ -89,6 +90,7 @@ if __name__=='__main__':
         if k=='battleforge-opus':libs.append('../lib/BufferGeometryUtils.js')
         if k=='rainbow-city-monster-attack':libs+=['../lib/addons-160/utils/BufferGeometryUtils.js','../lib/addons-160/geometries/RoundedBoxGeometry.js']
         if k=='island-racers':libs+=['../lib/addons-160/utils/BufferGeometryUtils.js','../lib/addons-160/objects/Sky.js']
+        if k=='elemental-target-practice':libs+=['../lib/addons-160/'+x for x in ['geometries/RoundedBoxGeometry.js','postprocessing/EffectComposer.js','postprocessing/MaskPass.js','postprocessing/OutputPass.js','postprocessing/Pass.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js','shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','shaders/OutputShader.js','utils/BufferGeometryUtils.js']]
         finish(o,k,n,s,c,libs)
     cards=''.join(f'<a href="{k}/" style="--c:{c};--d:{c2}"><img src="{k}/icon-192.png" alt="" width="84" height="84"><span><b>{n}</b>{d}</span></a>' for k,(n,s,c,c2,e,d) in G.items())
     open(HERE+'/index.html','w').write('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Our Games</title>\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'+head('Our Games','Our Games','#12324a','Games to play on your phone')+'''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700&display=swap">
