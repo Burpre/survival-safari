@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'rainbow-roads':('Rainbow Roads','Rainbow Roads','#6a2bd0','#ffd33d','🌈','Jump through 60 cloud levels and drive on rainbow roads to a big surprise'),
 'shark-pick':('Shark Pick','Shark Pick','#0d4a57','#e0402c','🦈','One player is the shark! Fish for harpoons and patch your boat on a stormy sea'),
 'hero-training':('Hero Training','Hero Training','#b3301c','#ffc814','🌪️','Escape, climb and rescue your way through 12 disasters with a new map every time'),
 'tiny-planets':('Tiny Planets','Tiny Planets','#2b3fbf','#ffd23f','🪐','Run right around 11 little planets, even upside down, and light the fireworks'),
