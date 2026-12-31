@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'alien-ship-2':('Alien Ship Apocalypse 2','Alien Ship 2','#7a1f80','#ffb52e','🐙','The aliens sent their cousins! Beat 40 rounds, grow a log lodge and stop Captain Tangle'),
 'alien-ship-apocalypse':('Alien Ship Apocalypse','Alien Ship','#8a4a1c','#a6f04b','👽','Beat 40 rounds of silly aliens, grow a house in the forest and find their ship'),
 'rainbow-roads':('Rainbow Roads','Rainbow Roads','#6a2bd0','#ffd33d','🌈','Jump through 60 cloud levels and drive on rainbow roads to a big surprise'),
 'shark-pick':('Shark Pick','Shark Pick','#0d4a57','#e0402c','🦈','One player is the shark! Fish for harpoons and patch your boat on a stormy sea'),

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Alien Ship Apocalypse 2</title>
+<meta name="robots" content="noindex"><meta name="description" content="The aliens sent their cousins! Beat 40 rounds, grow a log lodge and stop Captain Tangle"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#7a1f80"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alien Ship 2"><meta property="og:title" content="Alien Ship Apocalypse 2"><meta property="og:description" content="The aliens sent their cousins! Beat 40 rounds, grow a log lodge and stop Captain Tangle"><script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff3e4;--goo:#a6f04b;--red:#e5342b;--pane:#1c1512d9;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2a1a14;color:var(--ink);font:500 16px/1.4 Saira,system-ui,sans-serif}
+button{font:700 16px/1.1 Saira,system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer;min-height:44px;touch-action:none}
+button:focus-visible{outline:3px solid var(--goo);outline-offset:2px}
+h1,h2{font-family:"Saira Stencil One",Impact,sans-serif;font-weight:400;line-height:1;margin:0}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl"></canvas>
+
+<style>
+.screen{position:fixed;inset:0;z-index:10;overflow-y:auto;touch-action:pan-y;padding:calc(24px + var(--t)) calc(20px + var(--r)) calc(24px + var(--b)) calc(20px + var(--l));display:flex;flex-direction:column;background:linear-gradient(#120b08cc,#120b0833 45%,#120b08e6)}
+.screen button{touch-action:manipulation}
+.in{width:100%;max-width:560px;margin:auto 0 0;display:grid;gap:14px}
+#menu h1{font-size:clamp(44px,13vw,84px);text-shadow:0 4px 30px #000a}
+#menu p,.box p{margin:0;max-width:44ch;text-shadow:0 1px 8px #000}
+.go{background:var(--red);font-size:20px;min-height:60px;border-radius:6px;box-shadow:inset 0 -5px 0 #0004}
+.alt{background:var(--pane);border-radius:6px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.pick button{background:var(--pane);border-radius:6px;padding:8px 4px;font-size:14px;min-height:48px}
+.pick button svg{display:block;width:80%;height:26px;margin:0 auto 4px;fill:currentColor}
+.pick button.on{background:var(--goo);color:#17210a}
+.box{width:100%;max-width:440px;margin:auto;background:#1c1512f2;border-radius:10px;padding:24px;display:grid;gap:14px}
+.box h2{font-size:36px}
+.box label{display:grid;gap:4px}
+input[type=range]{width:100%;height:32px;accent-color:var(--goo)}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:0}dd{margin:0;font-weight:700}
+@media(max-height:480px){.in{max-width:none;grid-template-columns:1fr 1fr;align-items:center}#menu h1{font-size:52px}.box{max-width:620px;padding:16px}.box h2{font-size:28px}}
+</style>
+<section id="menu" class="screen"><div class="in">
+<div style="display:grid;gap:10px"><h1>Alien Ship Apocalypse 2</h1>
+<p>The aliens went home and told their cousins. Beat 40 attacks, raise your log lodge in the forest, find the new ship, press the big red button.</p></div>
+<div style="display:grid;gap:10px">
+<div class="row pick" id="guns" role="group" aria-label="First weapon"></div>
+<div class="row pick" id="diff" role="group" aria-label="Difficulty"><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button></div>
+<button class="go" id="play" disabled>Loading the city…</button>
+<button class="alt" id="story">Watch how to play</button>
+<button class="alt" id="fresh" hidden>Start over from level 1</button></div>
+</div></section>
+
+<style>
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;text-shadow:0 1px 4px #000}
+#hud button{pointer-events:auto}
+#stat{position:absolute;left:calc(12px + var(--l));top:calc(12px + var(--t));width:min(31vw,190px);display:grid;gap:5px;font-size:13px;line-height:1.1}
+.bar{height:12px;background:#0009;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:100%;transform-origin:0 0;background:#e9503f}
+#arB i{background:#5fb4ff}#inB i{background:var(--goo)}
+#mid{position:absolute;top:calc(12px + var(--t));left:50%;transform:translateX(-50%);text-align:center;width:24vw;min-width:96px;line-height:1.15}
+#mid b{font:400 24px/1 "Saira Stencil One",Impact,sans-serif;display:block}
+#mid span{font-size:14px}#mid #tm{font-size:40px;font-variant-numeric:tabular-nums}#tm.soon{color:#ff6a5c}#scr{font-size:18px;font-weight:700;color:#ffd23c}
+#now{position:absolute;top:calc(92px + var(--t));left:50%;transform:translateX(-50%);background:#e5342bd9;border-radius:6px;padding:0 14px;font-size:14px}
+#rad{position:absolute;right:calc(12px + var(--r));top:calc(12px + var(--t));width:96px;height:96px}
+#pause{position:absolute;right:calc(12px + var(--r));top:calc(112px + var(--t));width:44px;height:44px;background:#0007;border-radius:50%}
+#boss{position:absolute;top:calc(74px + var(--t));left:50%;transform:translateX(-50%);width:36vw;max-width:360px;text-align:center;font-size:13px}
+#toast{position:absolute;top:28%;left:50%;transform:translateX(-50%);width:min(88vw,520px);text-align:center;font-weight:700;font-size:18px;transition:opacity .3s;opacity:0}
+#toast b{display:block;font:400 clamp(32px,9vw,54px)/1 "Saira Stencil One",Impact,sans-serif}
+#x{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;background:linear-gradient(#fff,#fff) 50% 0/2px 8px,linear-gradient(#fff,#fff) 50% 100%/2px 8px,linear-gradient(#fff,#fff) 0 50%/8px 2px,linear-gradient(#fff,#fff) 100% 50%/8px 2px;background-repeat:no-repeat;opacity:.85}
+#x.hit{background-image:linear-gradient(var(--goo),var(--goo)),linear-gradient(var(--goo),var(--goo)),linear-gradient(var(--goo),var(--goo)),linear-gradient(var(--goo),var(--goo));transform:scale(1.35) rotate(45deg)}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 min(38vw,38vh),#000 calc(min(38vw,38vh) + 3px))}
+#scope::before,#scope::after{content:"";position:absolute;background:#000c;left:50%;top:0;bottom:0;width:1px}#scope::after{left:0;right:0;top:50%;bottom:auto;width:auto;height:1px}
+#stick{position:absolute;left:calc(26px + var(--l));bottom:calc(92px + var(--b));width:116px;height:116px;border-radius:50%;background:#0004;border:2px solid #fff5}
+#stick i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#fff9}
+.tb{position:absolute;border-radius:50%;background:#0007;border:2px solid #fff6;display:grid;place-items:center;font-size:13px;width:62px;height:62px;padding:0}
+#fire{width:92px;height:92px;right:calc(22px + var(--r));bottom:calc(92px + var(--b));background:#e5342bcc;font-size:18px}
+#small{right:calc(126px + var(--r));bottom:calc(84px + var(--b));background:#a6f04be0;color:#17210a;text-shadow:none;width:70px;height:70px;font-size:14px}
+#aim{right:calc(116px + var(--r));bottom:calc(164px + var(--b))}
+#rel{right:calc(38px + var(--r));bottom:calc(196px + var(--b))}
+#med{left:calc(12px + var(--l));bottom:calc(226px + var(--b))}
+#act{position:absolute;left:50%;bottom:36%;transform:translateX(-50%);background:var(--goo);color:#17210a;text-shadow:none;border-radius:6px;padding:0 20px;min-height:52px;max-width:80vw}
+#act2{position:absolute;left:50%;bottom:calc(36% - 54px);transform:translateX(-50%);background:var(--pane);border-radius:6px;padding:0 20px;white-space:nowrap}
+#wp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--b));display:flex;gap:6px}
+#wp button{width:min(21vw,84px);min-height:58px;background:#0007;border-radius:6px;font-size:13px;padding:4px}
+#wp svg{display:block;width:80%;height:24px;margin:0 auto 2px;fill:currentColor}
+#wp .on{background:#fff3e4;color:#1c1512;text-shadow:none}
+@media(max-height:480px){#stick,#fire{bottom:calc(24px + var(--b))}#small{bottom:calc(16px + var(--b))}#aim{bottom:calc(96px + var(--b))}#rel{bottom:calc(126px + var(--b))}#med{bottom:calc(156px + var(--b))}#wp button{width:72px;min-height:50px}#act{bottom:38%}#act2{bottom:calc(38% - 50px)}#toast{top:20%}#pause{right:calc(116px + var(--r));top:calc(12px + var(--t))}}
+.mouse #stick,.mouse .tb:not(#small):not(#med){display:none}
+.mouse #small{right:20px;bottom:20px}.mouse #med{left:12px;bottom:20px}
+</style>
+<div id="hud" hidden>
+<div id="scope" hidden></div><div id="x"></div>
+<div id="stat"><span id="hpT">Health 100</span><div class="bar" id="hpB"><i></i></div><span id="arT">Armor 0</span><div class="bar" id="arB"><i></i></div><div id="inf" hidden><span style="color:var(--goo)">Infected! Use a med kit</span><div class="bar" id="inB"><i></i></div></div><span id="scr"></span><span id="hid"></span></div>
+<div id="mid"><b id="lv"></b><b id="tm" role="timer" hidden></b><span id="left"></span></div><button id="now">Start attack</button>
+<canvas id="rad" width="192" height="192"></canvas>
+<button id="pause" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="#fff"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button>
+<div id="boss" hidden><span id="bossN"></span><div class="bar"><i></i></div></div>
+<div id="toast" role="status"></div>
+<div id="stick"><i></i></div>
+<button class="tb" id="med">Med kit</button><button class="tb" id="aim">Aim</button><button class="tb" id="rel">Reload</button><button class="tb" id="small">Get small</button><button class="tb" id="fire">Fire</button>
+<button id="act" hidden></button><button id="act2" hidden></button><div id="wp"></div>
+</div>
+
+<section id="stop" class="screen" hidden><div class="box"><h2>Paused</h2>
+<label>Look speed<input type="range" id="sens" min="0.4" max="2.4" step="0.1" value="1"></label>
+<div class="row pick" id="qual" role="group" aria-label="Graphics"><button data-q="-1">Auto</button><button data-q="3">Best looks</button><button data-q="1">Fastest</button></div>
+<button class="alt" id="snd" style="background:#0006">Sound on</button>
+<p id="keys" hidden>WASD move, mouse look, click fire, right click aim or throw the spear, C get small, R reload, H med kit, E build or use, N start the next attack, 1 to 4 weapons.</p>
+<button class="go" id="resume">Keep fighting</button><button class="alt" id="quit" style="background:#0006">Main menu</button></div></section>
+
+<style>
+#cut{position:fixed;inset:0;z-index:9}#cut::before,#cut::after{content:"";position:absolute;left:0;right:0;top:0;height:calc(9vh + var(--t));background:#000}#cut::after{top:auto;bottom:0;height:calc(20vh + var(--b))}
+#cap{position:absolute;z-index:1;left:20px;right:20px;bottom:var(--b);height:20vh;margin:0;display:grid;place-content:center;text-align:center;font-weight:700;font-size:clamp(18px,2.6vw,26px);line-height:1.25;text-wrap:balance}
+#skip{position:absolute;z-index:1;right:calc(16px + var(--r));bottom:calc(20vh + 14px + var(--b));background:#000a;border-radius:6px;padding:0 20px}
+</style>
+<section id="cut" hidden><p id="cap" aria-live="polite"></p><button id="skip">Skip</button></section>
+
+<section id="dead" class="screen" hidden><div class="box"><h2>Knocked out!</h2><p id="deadT"></p><button class="go" id="again">Try again</button></div></section>
+
+<section id="won" class="screen" hidden><div class="box"><h2>The apocalypse is over</h2><p>You pressed the big red button and the cousins went home too. The city is safe.</p><dl id="score"></dl><button class="go" id="restart">Start again</button></div></section>
+
+<script src="../lib/three-159.js"></script>
+<script src="world.js"></script>
+<script src="plants.js"></script>
+<script src="models.js"></script>
+<script src="forest.js"></script>
+<script src="game.js"></script>
+</body></html>
