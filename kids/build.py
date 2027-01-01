@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'inventor-battle-lab':('Inventor Battle Lab','Inventor Lab','#a5401a','#ffc83a','🛠️','Be the inventor! Build weapons and robots from endless parts, print them and go to battle'),
 'parkour-challenge-world':('Parkour Challenge World','Parkour World','#7a35ea','#ffd23f','🏃‍♀️','Jump through 100 different parkours in 10 lands and win 5 vehicles to drive'),
 'robot-vs-kaiju':('Robot vs Kaiju','Robot vs Kaiju','#a3123a','#ffd23b','🤖','Design a robot, fight giant kaiju in rainy Tokyo and combine 5,760 weapons in the lab'),
 'bushveld-marksman':('Bushveld Marksman','Bushveld','#7a4a1a','#ff8a2e','🦁','Walk six wild places, meet 50 kinds of animals, and fill your own zoo with sleep darts'),
