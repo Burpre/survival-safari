@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 <main id="board" class="page"><div class="top"><h1>Parkour Challenge World</h1><button id="go" class="big">Play</button></div>
 <div class="purple"><div class="in"><div id="cnt">0 of 100 tasks done</div><div class="track"><div id="bar" style="width:0"></div></div>
 <button id="gar"><b>Vehicle garage</b><span></span></button><p style="margin:16px 0 0">Tap any task to play it. <button id="snd2" class="pill" style="margin-left:8px">Sound on</button></p>
-<button id="fresh" class="pill" style="margin-top:14px">Start a new game</button>
+<button id="name2" class="pill" style="margin:14px 8px 0 0"></button><button id="fresh" class="pill" style="margin-top:14px">Start a new game</button>
 <div id="sure" class="hide" style="margin-top:14px;background:#fff;color:#2a1050;border-radius:18px;padding:16px"><div style="font-size:19px">Start again from task 1? All your stars will go away.</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"><button id="keep" class="pill" style="background:#ffd23f">No, keep my stars</button><button id="wipe" class="pill" style="background:#ffd9ec;color:#a3195b">Yes, start again</button></div></div></div></div>
 <div id="lands"></div></main>
 <style>
@@ -44,21 +44,24 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .row{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}.row>*{pointer-events:auto}#where{pointer-events:none;background:#45159c;color:#fff;border-radius:22px;padding:10px 16px}#help{background:#ffd23f;color:#45159c;margin-left:auto}
 #jump{position:absolute;right:22px;bottom:34px;width:116px;height:116px;border-radius:50%;background:#ff4fa3;color:#fff;font-size:28px;box-shadow:0 7px 0 #b81f6c;touch-action:none}#jump.on{transform:translateY(6px);box-shadow:none}
 #joy{position:absolute;left:86px;top:calc(100% - 92px);width:112px;height:112px;margin:-56px;border-radius:50%;background:#ffffff66;border:4px solid #7a35ea;pointer-events:none;opacity:.75}#knob{position:absolute;left:26px;top:26px;width:52px;height:52px;border-radius:50%;background:#7a35ea}
+#tag{position:absolute;left:0;top:0;min-height:44px;padding:0 6px;background:none;display:flex;align-items:flex-end;will-change:transform;white-space:nowrap}#tag span{background:#45159ca6;color:#fff;border:2px solid #ffd23f;border-radius:14px;padding:2px 12px;font-size:17px}
 #clock{position:absolute;left:10px;top:62px;background:#fff;color:#45159c;border-radius:18px;padding:5px 14px;font-size:18px;font-variant-numeric:tabular-nums;pointer-events:none}
 #say,#win{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}#say{top:112px;width:max-content;max-width:calc(100% - 32px);background:#fff;color:#45159c;border-radius:20px;padding:10px 20px;font-size:19px}
 #win{top:24%;width:100%;padding:0 16px;font-size:clamp(42px,11vw,80px);color:#ffd23f;-webkit-text-stroke:9px #45159c;paint-order:stroke fill}
 @media(hover:hover) and (pointer:fine){#joy{display:none}#jump{width:92px;height:92px;font-size:22px}}@media(min-width:700px){#say{top:70px}}
 @media(max-width:430px){.row{gap:6px;left:8px;right:8px}.row .pill{padding:8px 12px}#where{padding:10px 12px}}
 </style>
-<div id="hud" class="hide"><div id="touch"></div><div id="joy"><div id="knob"></div></div><div class="row"><button id="home" class="pill">Tasks</button><div id="where"></div><button id="again" class="pill">Restart</button><button id="help" class="pill">Help me</button></div><div id="clock">10:00</div><div id="say" class="hide" aria-live="polite"></div><div id="win" class="big hide"></div><button id="jump" class="big">Jump</button></div>
+<div id="hud" class="hide"><div id="touch"></div><div id="joy"><div id="knob"></div></div><button id="tag" aria-label="Change your name"><span>Player</span></button><div class="row"><button id="home" class="pill">Tasks</button><div id="where"></div><button id="again" class="pill">Restart</button><button id="help" class="pill">Help me</button></div><div id="clock">10:00</div><div id="say" class="hide" aria-live="polite"></div><div id="win" class="big hide"></div><button id="jump" class="big">Jump</button></div>
 <style>
 #ask,#bye{background:#7a35ea;color:#fff;text-align:center;padding:24px 16px;display:grid;place-items:center;z-index:5}#ask>div,#bye>div{width:100%;max-width:460px}
-#ask h1,#bye h1{font-size:clamp(38px,11vw,56px);color:#ffd23f}#ask p,#bye p{font-size:20px;margin:8px 0 18px}
+#namer{background:#7a35ea;color:#fff;text-align:center;padding:60px 16px 24px;z-index:6}#nform{max-width:460px;margin:auto}#nin{display:block;width:100%;min-height:68px;margin:18px 0 10px;border:5px solid #ffd23f;border-radius:20px;background:#fff;color:#45159c;text-align:center;font:400 32px/1 "Lilita One",Nunito,sans-serif;user-select:text;-webkit-user-select:text;outline:0}
+#ask h1,#bye h1,#namer h1{font-size:clamp(38px,11vw,56px);color:#ffd23f}#ask p,#bye p{font-size:20px;margin:8px 0 18px}
 #mins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}#mins button{background:#fff;color:#45159c;border-radius:18px;min-height:76px;line-height:1.1}#mins b{display:block;font:400 32px/1 "Lilita One",sans-serif}
 .w{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:28px;font-size:20px;padding:8px 14px;color:#2a1050}
-@media(max-height:560px){#ask p{margin:4px 0 10px}#mins{grid-template-columns:repeat(6,minmax(0,1fr))}#mins button{min-height:58px;padding:4px}#ask>div{max-width:620px}.w{min-height:46px;margin-top:7px}}
+@media(max-height:560px){#namer{padding-top:14px}#nin{min-height:54px;margin:10px 0 4px}#ask p{margin:4px 0 10px}#mins{grid-template-columns:repeat(6,minmax(0,1fr))}#mins button{min-height:58px;padding:4px}#ask>div{max-width:620px}.w{min-height:46px;margin-top:7px}}
 </style>
 <div id="ask" class="page hide" role="dialog" aria-labelledby="askh"><div><h1 id="askh">Time's up!</h1><p>How long do you want to stay here?</p><div id="mins"></div><button id="tdone" class="w" style="background:#ff9ccb">I am done playing</button><button id="tfree" class="w" style="background:#8fe9ff">As long as I want to play</button><button id="tkeep" class="w" style="background:#ffd23f">Keep playing</button></div></div>
+<div id="namer" class="page hide" role="dialog" aria-labelledby="nameh"><form id="nform"><h1 id="nameh">What is your name?</h1><input id="nin" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="nameh"><button type="submit" class="w" style="background:#ffd23f">Save my name</button><button type="button" id="nno" class="w" style="background:#fff">Go back</button></form></div>
 <div id="bye" class="page hide"><div><h1>Bye bye!</h1><p id="byet"></p><button id="tback" class="w" style="background:#ffd23f">Play again</button></div></div>
 <script src="../lib/three-128.js"></script>
 <script src="sim.js"></script><script src="levels.js"></script><script src="game.js"></script>

@@ -1,7 +1,7 @@
 // Parkour World: pictures, sounds, buttons
 {
 const $=i=>document.getElementById(i),T=THREE,KEY='parkour-world-1';
-let save={done:{},roads:{},v:0,snd:true};try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let save={done:{},roads:{},v:0,snd:true,name:'Player'};try{save=Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const nDone=()=>LV.filter(l=>save.done[l.i]).length,allDone=()=>nDone()>=100;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -150,7 +150,7 @@ const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)(
 const SC=[262,294,330,349,392,440,494,523,587,659,698,784,880,988,1047,1175];
 const SND={jump:()=>tone(330,.14,'triangle',.1,260),boing:()=>tone(180,.32,'sine',.2,520),bonk:()=>tone(160,.18,'square',.06,-80),fall:()=>tone(500,.4,'sine',.12,-380),zap:()=>tone(900,.25,'sawtooth',.05,-700),cp:()=>{tone(660,.12);tone(880,.18,'triangle',.12,0,.1)},btn:()=>{tone(440,.1,'square',.06);tone(660,.2,'square',.06,0,.1)},key:()=>{tone(988,.1);tone(1319,.25,'triangle',.12,0,.08)},portal:()=>tone(300,.4,'sine',.15,900),boom:()=>tone(120,.5,'sawtooth',.1,300),zip:()=>tone(500,.9,'sine',.07,500),help:()=>tone(520,.4,'sine',.12,500),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.14,0,i*.12))};
 // ---------- build a level on the stage
-let zipM=[],S=null,cur=null,L=null,grp=null,solidM=[],hazM=[],fanM=[],keyM=[],misc=[],state='menu',vis={},cy=0,oy=0,oyT=0,winT=0,acc=0,confetti=[],veh=null;
+const tagV=new T.Vector3();let zipM=[],S=null,cur=null,L=null,grp=null,solidM=[],hazM=[],fanM=[],keyM=[],misc=[],state='menu',vis={},cy=0,oy=0,oyT=0,winT=0,acc=0,confetti=[],veh=null;
 const hero=girl();scene.add(hero);const arrow=new T.Group();{const m=Glow('#a44dff');arrow.add(mesh(new T.ConeGeometry(.42,.7,4),m),mesh(new T.CylinderGeometry(.16,.16,.6,8),m,0,.6,0));arrow.children[0].rotation.x=Math.PI;arrow.traverse(o=>o.castShadow=false);scene.add(arrow)}
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function clear(){if(!grp)return;scene.remove(grp);grp.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(veh){hero.remove(veh);veh=null}}
@@ -218,6 +218,8 @@ function draw(dt){const t=S.t,k=Math.min(1,dt*18);
   if(veh){const V=VEH[save.v],st=save.v>2;u.b.position.y=V.s-(st?0:.2);u.b.position.z=save.v===1?-.25:save.v===3?-.1:st?0:-.3;u.ll.rotation.x=u.rl.rotation.x=st?0:-1.4;u.la.rotation.x=u.ra.rotation.x=save.v===4?0:-1.35;u.la.rotation.z=save.v===4?-1.1:0;u.ra.rotation.z=save.v===4?1.1:0;veh.wh.forEach(q=>q.rotation.x+=S.spd*dt/q.r);const tl=S.g&&S.g.sl?-Math.atan(S.g.sl/S.g.d0)*Math.cos(S.face-S.g.a):S.g?0:-Math.max(-.3,Math.min(.35,S.vy*.03));hero.rotation.order='YXZ';hero.rotation.x+=(tl-hero.rotation.x)*Math.min(1,dt*8);hero.rotation.z+=((save.v===1||save.v>2?-df*.6:0)-hero.rotation.z)*Math.min(1,dt*8)}
   else{u.b.position.set(0,0,0);hero.rotation.x=hero.rotation.z=0;vis.w+=sp*dt*2.1;const party=S.done||state==='menu',a=S.climbing?Math.sin(t*12):Math.sin(vis.w)*Math.min(1,sp/4);if(S.ride&&S.ride.z){u.la.rotation.set(0,0,-2.9);u.ra.rotation.set(0,0,2.9);u.ll.rotation.x=.3;u.rl.rotation.x=.1}else if(!S.g&&!party&&!S.climbing){u.la.rotation.set(0,0,-2.2);u.ra.rotation.set(0,0,2.2);u.ll.rotation.x=-.7;u.rl.rotation.x=.5}else if(party){const q=Math.sin(t*7);u.la.rotation.set(0,0,-2.2-q*.5);u.ra.rotation.set(0,0,2.2+q*.5);u.ll.rotation.x=q*.25;u.rl.rotation.x=-q*.25;u.b.position.y=Math.abs(q)*.15}else{u.la.rotation.set(S.climbing?-2.6+a*.4:-a,0,-.15);u.ra.rotation.set(S.climbing?-2.6-a*.4:a,0,.15);u.ll.rotation.x=a*.9;u.rl.rotation.x=-a*.9;u.b.position.y=Math.abs(a)*.05}}
   zipM.forEach(q=>{const k=S.ride&&S.ride.zip===q.z?Math.min(1,S.ride.k):0;q.m.position.copy(q.A).lerp(q.B,k);q.m.position.y=k?S.y+1.72:q.A.y-.85+(calm?0:Math.sin(t*4)*.06)});
+  // name above her head
+  if(state==='play'){cam.updateMatrixWorld();tagV.set(S.x,vis.y+(veh?VEH[save.v].s:0)+1.95,S.z).project(cam);const e=$('tag'),on=tagV.z<1&&!(S.ride&&S.ride.z);e.style.visibility=on?'visible':'hidden';e.style.transform=`translate(${((tagV.x+1)/2*innerWidth).toFixed(1)}px,${((1-tagV.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-100%)`}
   // arrow over the next step
   const n=S.next(S.pi);arrow.visible=state==='play'&&!!n&&!S.done&&!S.ride;if(n){let q=n;const g=L.path[S.pi];if(n.jumpin){q=L.ports.find(p=>Math.hypot(p.x-g.x,p.z-g.z)<4&&Math.abs(p.y-g.y)<1)||(L.zips.find(z=>z.from===g)||{}).a||n;if(Array.isArray(q))q={x:q[0],y:q[1],z:q[2]}}arrow.position.set(q.x,q.y+(q===n?2.6:3.6)+Math.sin(t*4)*.2,q.z);arrow.rotation.y=t*2;arrow.scale.setScalar(veh?1.8:1)}
   // camera
@@ -257,6 +259,11 @@ const sn=()=>{for(const i of['snd2'])$(i).textContent=save.snd?'Sound on':'Sound
 let paused=false,left=600,tickAt=performance.now();
 function tick(){const n=performance.now(),d=(n-tickAt)/1000;tickAt=n;if(paused||left===null||d>5)return;left-=d;const s=Math.max(0,Math.ceil(left)),t=(s/60|0)+':'+String(s%60).padStart(2,'0');if($('clock').textContent!==t)$('clock').textContent=t;
   if(left<=0){paused=true;for(const k in key)key[k]=0;joy.id=look2.id=null;joy.x=joy.y=0;jumpHold=jumpHit=false;$('joy').style.cssText='';$('knob').style.transform='';$('jump').classList.remove('on');show('ask',true);$('ask').scrollTop=0;SND.cp()}}
+// ---------- your name: tap it to change it
+function names(){$('tag').firstChild.textContent=save.name;$('name2').textContent='Name: '+save.name}names();
+function rename(){if(paused)return;paused=true;for(const k in key)key[k]=0;joy.id=look2.id=null;joy.x=joy.y=0;jumpHold=jumpHit=false;$('joy').style.cssText='';$('knob').style.transform='';$('nin').value=save.name==='Player'?'':save.name;show('namer',true);$('nin').focus()}
+function named(ok){if(ok){save.name=$('nin').value.trim().slice(0,12)||'Player';store();names();SND.cp()}$('nin').blur();show('namer',false);paused=false;acc=0;tickAt=performance.now();scrollTo(0,0)}
+$('tag').onclick=rename;$('name2').onclick=rename;$('nno').onclick=()=>named(false);$('nform').onsubmit=e=>{e.preventDefault();named(true)};
 function stay(min){left=min===null?null:min*60;show('clock',min!==null);show('ask',false);show('bye',false);paused=false;acc=0}
 $('mins').innerHTML=[5,10,15,20,25,30].map(m=>`<button data-m="${m}"><b>${m}</b>minutes</button>`).join('');
 $('mins').onclick=e=>{const b=e.target.closest('button');if(b)stay(+b.dataset.m)};
