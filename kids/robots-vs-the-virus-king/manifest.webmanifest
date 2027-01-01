@@ -1,0 +1,36 @@
+{
+ "name": "Robots vs the Virus King",
+ "short_name": "Virus King",
+ "id": "/survival-safari/kids/robots-vs-the-virus-king/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#8c1f18",
+ "theme_color": "#8c1f18",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'robots-vs-the-virus-king':('Robots vs the Virus King','Virus King','#8c1f18','#3fd0c0','🤖','Invent a giant robot army, build your own robot suit and stop the Virus King'),
 'inventor-battle-lab':('Inventor Battle Lab','Inventor Lab','#a5401a','#ffc83a','🛠️','Be the inventor! Build weapons and robots from endless parts, print them and go to battle'),
 'parkour-challenge-world':('Parkour Challenge World','Parkour World','#7a35ea','#ffd23f','🏃‍♀️','Jump through 100 different parkours in 10 lands and win 5 vehicles to drive'),
 'robot-vs-kaiju':('Robot vs Kaiju','Robot vs Kaiju','#a3123a','#ffd23b','🤖','Design a robot, fight giant kaiju in rainy Tokyo and combine 5,760 weapons in the lab'),
@@ -105,7 +106,8 @@ if __name__=='__main__':
         if k=='battleforge-opus':libs.append('../lib/BufferGeometryUtils.js')
         if k=='rainbow-city-monster-attack':libs+=['../lib/addons-160/utils/BufferGeometryUtils.js','../lib/addons-160/geometries/RoundedBoxGeometry.js']
         if k=='island-racers':libs+=['../lib/addons-160/utils/BufferGeometryUtils.js','../lib/addons-160/objects/Sky.js']
-        if k=='elemental-target-practice':libs+=['../lib/addons-160/'+x for x in ['geometries/RoundedBoxGeometry.js','postprocessing/EffectComposer.js','postprocessing/MaskPass.js','postprocessing/OutputPass.js','postprocessing/Pass.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js','shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','shaders/OutputShader.js','utils/BufferGeometryUtils.js']]
+        if k in('elemental-target-practice','robots-vs-the-virus-king'):libs+=['../lib/addons-160/'+x for x in ['geometries/RoundedBoxGeometry.js','postprocessing/EffectComposer.js','postprocessing/MaskPass.js','postprocessing/OutputPass.js','postprocessing/Pass.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js','shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','shaders/OutputShader.js','utils/BufferGeometryUtils.js']]
+        if k=='robots-vs-the-virus-king':libs.append('../lib/addons-160/environments/RoomEnvironment.js')
         finish(o,k,n,s,c,libs)
     cards=''.join(f'<a href="{k}/" style="--c:{c};--d:{c2}"><img src="{k}/icon-192.png" alt="" width="84" height="84"><span><b>{n}</b>{d}</span></a>' for k,(n,s,c,c2,e,d) in G.items())
     open(HERE+'/index.html','w').write('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Our Games</title>\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'+head('Our Games','Our Games','#12324a','Games to play on your phone')+'''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700&display=swap">
