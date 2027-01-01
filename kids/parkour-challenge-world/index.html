@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Parkour Challenge World</title>
+<meta name="robots" content="noindex"><meta name="description" content="Jump through 100 different parkours in 10 lands and win 5 vehicles to drive"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#7a35ea"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Parkour World"><meta property="og:title" content="Parkour Challenge World"><meta property="og:description" content="Jump through 100 different parkours in 10 lands and win 5 vehicles to drive"><script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#ff9fd6,#ffe9c9);color:#2a1050;font:700 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #2a1050;outline-offset:2px}
+.hide{display:none!important}canvas{position:fixed;inset:0;width:100%;height:100%;outline:0}
+.page{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pill{min-height:44px;padding:8px 18px;border-radius:22px;background:#fff;color:#4b1fa3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" tabindex="-1"></canvas>
+<style>
+.top{min-height:min(74vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 16px 26px;text-align:center}
+.top h1{font-size:clamp(46px,13vw,92px);color:#fff;-webkit-text-stroke:10px #6a2bd9;paint-order:stroke fill;text-shadow:0 7px 0 #45159c}
+#go{font-size:30px;min-height:70px;padding:10px 44px;border-radius:35px;background:#ffd23f;color:#45159c;box-shadow:0 7px 0 #d18f00}#go:active{transform:translateY(5px);box-shadow:0 2px 0 #d18f00}
+.purple{background:#7a35ea;color:#fff;padding:20px 16px}.in{max-width:1100px;margin:auto}
+.track{height:20px;border-radius:10px;background:#45159c;overflow:hidden;margin:8px 0 16px}#bar{height:100%;background:#ffd23f;border-radius:10px}
+#gar{display:block;width:100%;text-align:left;padding:14px 18px;border-radius:18px;background:#45159c;color:#fff}#gar b{font:400 24px/1.1 "Lilita One",sans-serif;display:block;color:#ffd23f}
+#lands section{background:linear-gradient(120deg,var(--a),var(--b));padding:22px 16px 26px}#lands h2{font-size:32px;color:var(--t);max-width:1100px;margin:0 auto 12px}
+.g{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.g button{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 10px;border-radius:16px;background:#fff;color:#2a1050;text-align:left;line-height:1.15;box-shadow:0 4px 0 #2a105040}.g button:active{transform:translateY(3px);box-shadow:none}
+.g b{font:400 24px/1 "Lilita One",sans-serif;color:#7a35ea;flex:none}.g .ok{background:#ffe88a}.g svg{width:24px;flex:none;margin-left:auto;fill:#f0a500}
+</style>
+<main id="board" class="page"><div class="top"><h1>Parkour Challenge World</h1><button id="go" class="big">Play</button></div>
+<div class="purple"><div class="in"><div id="cnt">0 of 100 tasks done</div><div class="track"><div id="bar" style="width:0"></div></div>
+<button id="gar"><b>Vehicle garage</b><span></span></button><p style="margin:16px 0 0">Tap any task to play it. <button id="snd2" class="pill" style="margin-left:8px">Sound on</button></p>
+<button id="fresh" class="pill" style="margin-top:14px">Start a new game</button>
+<div id="sure" class="hide" style="margin-top:14px;background:#fff;color:#2a1050;border-radius:18px;padding:16px"><div style="font-size:19px">Start again from task 1? All your stars will go away.</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"><button id="keep" class="pill" style="background:#ffd23f">No, keep my stars</button><button id="wipe" class="pill" style="background:#ffd9ec;color:#a3195b">Yes, start again</button></div></div></div></div>
+<div id="lands"></div></main>
+<style>
+#garage{background:#23105e;color:#fff;padding:18px 16px 40px}#garage h1{font-size:clamp(34px,8vw,56px);margin:18px 0 8px;color:#ffd23f}#garage h2{font-size:28px;margin:26px 0 12px}
+#cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}#cars button{background:#4a28b0;border-radius:20px;padding:6px 6px 12px;color:#fff;border:5px solid transparent}#cars .sel{border-color:#ffd23f;background:#7a35ea}#cars img{width:100%;display:block}
+.lock #cars img{filter:brightness(0) opacity(.55)}.lock .g button{opacity:.55}button:disabled{cursor:default}
+</style>
+<div id="garage" class="page hide"><div class="in"><button id="back" class="pill">Back to tasks</button><h1 id="gt"></h1><div id="gs"></div><div id="cars" style="margin-top:18px"></div><h2>Electric Challenge</h2><div id="roads" class="g"></div></div></div>
+<style>
+#hud{position:fixed;inset:0}#touch{position:absolute;inset:0;touch-action:none}
+.row{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}.row>*{pointer-events:auto}#where{pointer-events:none;background:#45159c;color:#fff;border-radius:22px;padding:10px 16px}#help{background:#ffd23f;color:#45159c;margin-left:auto}
+#jump{position:absolute;right:22px;bottom:34px;width:116px;height:116px;border-radius:50%;background:#ff4fa3;color:#fff;font-size:28px;box-shadow:0 7px 0 #b81f6c;touch-action:none}#jump.on{transform:translateY(6px);box-shadow:none}
+#joy{position:absolute;left:86px;top:calc(100% - 92px);width:112px;height:112px;margin:-56px;border-radius:50%;background:#ffffff66;border:4px solid #7a35ea;pointer-events:none;opacity:.75}#knob{position:absolute;left:26px;top:26px;width:52px;height:52px;border-radius:50%;background:#7a35ea}
+#clock{position:absolute;left:10px;top:62px;background:#fff;color:#45159c;border-radius:18px;padding:5px 14px;font-size:18px;font-variant-numeric:tabular-nums;pointer-events:none}
+#say,#win{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}#say{top:112px;width:max-content;max-width:calc(100% - 32px);background:#fff;color:#45159c;border-radius:20px;padding:10px 20px;font-size:19px}
+#win{top:24%;width:100%;padding:0 16px;font-size:clamp(42px,11vw,80px);color:#ffd23f;-webkit-text-stroke:9px #45159c;paint-order:stroke fill}
+@media(hover:hover) and (pointer:fine){#joy{display:none}#jump{width:92px;height:92px;font-size:22px}}@media(min-width:700px){#say{top:70px}}
+@media(max-width:430px){.row{gap:6px;left:8px;right:8px}.row .pill{padding:8px 12px}#where{padding:10px 12px}}
+</style>
+<div id="hud" class="hide"><div id="touch"></div><div id="joy"><div id="knob"></div></div><div class="row"><button id="home" class="pill">Tasks</button><div id="where"></div><button id="again" class="pill">Restart</button><button id="help" class="pill">Help me</button></div><div id="clock">10:00</div><div id="say" class="hide" aria-live="polite"></div><div id="win" class="big hide"></div><button id="jump" class="big">Jump</button></div>
+<style>
+#ask,#bye{background:#7a35ea;color:#fff;text-align:center;padding:24px 16px;display:grid;place-items:center;z-index:5}#ask>div,#bye>div{width:100%;max-width:460px}
+#ask h1,#bye h1{font-size:clamp(38px,11vw,56px);color:#ffd23f}#ask p,#bye p{font-size:20px;margin:8px 0 18px}
+#mins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}#mins button{background:#fff;color:#45159c;border-radius:18px;min-height:76px;line-height:1.1}#mins b{display:block;font:400 32px/1 "Lilita One",sans-serif}
+.w{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:28px;font-size:20px;padding:8px 14px;color:#2a1050}
+@media(max-height:560px){#ask p{margin:4px 0 10px}#mins{grid-template-columns:repeat(6,minmax(0,1fr))}#mins button{min-height:58px;padding:4px}#ask>div{max-width:620px}.w{min-height:46px;margin-top:7px}}
+</style>
+<div id="ask" class="page hide" role="dialog" aria-labelledby="askh"><div><h1 id="askh">Time's up!</h1><p>How long do you want to stay here?</p><div id="mins"></div><button id="tdone" class="w" style="background:#ff9ccb">I am done playing</button><button id="tfree" class="w" style="background:#8fe9ff">As long as I want to play</button><button id="tkeep" class="w" style="background:#ffd23f">Keep playing</button></div></div>
+<div id="bye" class="page hide"><div><h1>Bye bye!</h1><p id="byet"></p><button id="tback" class="w" style="background:#ffd23f">Play again</button></div></div>
+<script src="../lib/three-128.js"></script>
+<script src="sim.js"></script><script src="levels.js"></script><script src="game.js"></script>
+</body></html>

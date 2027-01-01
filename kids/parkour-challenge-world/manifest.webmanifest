@@ -1,0 +1,36 @@
+{
+ "name": "Parkour Challenge World",
+ "short_name": "Parkour World",
+ "id": "/survival-safari/kids/parkour-challenge-world/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#7a35ea",
+ "theme_color": "#7a35ea",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
