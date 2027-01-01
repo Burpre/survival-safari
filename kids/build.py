@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'robot-vs-kaiju':('Robot vs Kaiju','Robot vs Kaiju','#a3123a','#ffd23b','🤖','Design a robot, fight giant kaiju in rainy Tokyo and combine 5,760 weapons in the lab'),
 'bushveld-marksman':('Bushveld Marksman','Bushveld','#7a4a1a','#ff8a2e','🦁','Walk six wild places, meet 50 kinds of animals, and fill your own zoo with sleep darts'),
 'king-of-the-mountain':('King of the Mountain','King Mountain','#7a3fd0','#ffc81f','⛰️','Shove everyone off the rainbow mountain, keep the crown and grow bigger'),
 'robot-teleport-arena':('Robot Teleport Arena','Robot Arena','#0f6f86','#ffcf2e','🤖','Design a robot, build it in your garage, then teleport in, fly and fight for Blue team'),
