@@ -260,10 +260,13 @@ let paused=false,left=600,tickAt=performance.now();
 function tick(){const n=performance.now(),d=(n-tickAt)/1000;tickAt=n;if(paused||left===null||d>5)return;left-=d;const s=Math.max(0,Math.ceil(left)),t=(s/60|0)+':'+String(s%60).padStart(2,'0');if($('clock').textContent!==t)$('clock').textContent=t;
   if(left<=0){paused=true;for(const k in key)key[k]=0;joy.id=look2.id=null;joy.x=joy.y=0;jumpHold=jumpHit=false;$('joy').style.cssText='';$('knob').style.transform='';$('jump').classList.remove('on');show('ask',true);$('ask').scrollTop=0;SND.cp()}}
 // ---------- your name: tap it to change it
+const READY=['Star','Rainbow','Princess','Tiger','Sunny','Rocket','Panda','Speedy','Butterfly','Ninja','Cupcake','Lucky','Unicorn','Lion','Sparkle','Captain','Bunny','Dragon','Flower','Jumper','Kitten','Comet','Honey','Champion'];let nAt=0;
 function names(){$('tag').firstChild.textContent=save.name;$('name2').textContent='Name: '+save.name}names();
-function rename(){if(paused)return;paused=true;for(const k in key)key[k]=0;joy.id=look2.id=null;joy.x=joy.y=0;jumpHold=jumpHit=false;$('joy').style.cssText='';$('knob').style.transform='';$('nin').value=save.name==='Player'?'':save.name;show('namer',true);$('nin').focus()}
-function named(ok){if(ok){save.name=$('nin').value.trim().slice(0,12)||'Player';store();names();SND.cp()}$('nin').blur();show('namer',false);paused=false;acc=0;tickAt=performance.now();scrollTo(0,0)}
-$('tag').onclick=rename;$('name2').onclick=rename;$('nno').onclick=()=>named(false);$('nform').onsubmit=e=>{e.preventDefault();named(true)};
+function rename(){if(paused)return;paused=true;for(const k in key)key[k]=0;joy.id=look2.id=null;joy.x=joy.y=0;jumpHold=jumpHit=false;$('joy').style.cssText='';$('knob').style.transform='';$('nin').value=save.name==='Player'||READY.includes(save.name)?'':save.name;spell(false);list();show('namer',true);$('namer').scrollTop=0}
+function spell(v){show('npick',!v);show('nform',v);if(v)$('nin').focus()}
+function list(){$('nlist').innerHTML=READY.slice(nAt,nAt+8).map(n=>`<button>${n}</button>`).join('')}
+function named(ok,pick){if(ok){save.name=(pick||$('nin').value).trim().slice(0,12)||'Player';store();names();SND.cp()}$('nin').blur();show('namer',false);paused=false;acc=0;tickAt=performance.now();scrollTo(0,0)}
+$('tag').onclick=rename;$('name2').onclick=rename;$('nno').onclick=()=>{$('nin').blur();spell(false)};$('nback').onclick=()=>named(false);$('nspell').onclick=()=>spell(true);$('nmore').onclick=()=>{nAt=(nAt+8)%READY.length;list()};$('nlist').onclick=e=>{const b=e.target.closest('button');if(b)named(true,b.textContent)};$('nform').onsubmit=e=>{e.preventDefault();named(true)};
 function stay(min){left=min===null?null:min*60;show('clock',min!==null);show('ask',false);show('bye',false);paused=false;acc=0}
 $('mins').innerHTML=[5,10,15,20,25,30].map(m=>`<button data-m="${m}"><b>${m}</b>minutes</button>`).join('');
 $('mins').onclick=e=>{const b=e.target.closest('button');if(b)stay(+b.dataset.m)};
