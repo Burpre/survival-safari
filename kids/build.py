@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'bushveld-marksman':('Bushveld Marksman','Bushveld','#7a4a1a','#ff8a2e','🦁','Walk six wild places, meet 50 kinds of animals, and fill your own zoo with sleep darts'),
 'king-of-the-mountain':('King of the Mountain','King Mountain','#7a3fd0','#ffc81f','⛰️','Shove everyone off the rainbow mountain, keep the crown and grow bigger'),
 'robot-teleport-arena':('Robot Teleport Arena','Robot Arena','#0f6f86','#ffcf2e','🤖','Design a robot, build it in your garage, then teleport in, fly and fight for Blue team'),
 'blood-hole-diamond':('Blood Hole Diamond','Blood Diamond','#6e1024','#ff4a5e','💎','Swords, magic and 48 pistols! Explore seven lands and hunt for one hidden diamond'),

@@ -1,5 +1,5 @@
 // Offline cache for one game. V changes whenever the game changes.
-const P='kids-home-',V=P+'7ac0847438',CORE=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const P='kids-home-',V=P+'fe83c9e9b7',CORE=["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(P)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url),mine=u.origin===location.origin;
