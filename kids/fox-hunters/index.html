@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fox Hunters</title>
+<meta name="robots" content="noindex"><meta name="description" content="Cross a giant round world with up to 10 wild pets and face the massive nine-tailed fox"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#8a2c1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Fox Hunters"><meta property="og:title" content="Fox Hunters"><meta property="og:description" content="Cross a giant round world with up to 10 wild pets and face the massive nine-tailed fox"><script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<style>
+:root{--ink:#f6efdf;--dim:#cdbf9f;--gold:#f0c35a;--red:#d8442f;--panel:#2a1c14;--panel2:#3b291d;--line:#6a4c33}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#16202a;color-scheme:dark}
+body{color:var(--ink);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;position:fixed;inset:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,.ban b{font-family:"Grenze Gotisch","Palatino Linotype",serif;font-weight:700;line-height:1;margin:0}
+.hide{display:none!important}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.btn{min-height:46px;padding:10px 20px;border-radius:8px;background:var(--gold);color:#2a1608;font-weight:800;font-size:17px}.btn.b2{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn:disabled{opacity:.42}
+svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<style>
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(24px,7vh) 20px 22px;text-align:center;background:linear-gradient(#0b1420b0,#0b142000 34%,#0b142000 50%,#120b07e0 84%)}
+#title h1{font-size:clamp(64px,19vw,140px);text-shadow:0 3px 0 #2a1408,0 6px 30px #000a;max-width:9em;text-wrap:balance}
+#title p{text-wrap:balance;margin:10px auto 0;max-width:30em;font-size:18px;text-shadow:0 1px 8px #000}
+#menu{width:min(430px,100%);display:grid;gap:10px}#menu .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#menu label{text-align:left;font-size:15px;font-weight:700;text-shadow:0 1px 4px #000}#menu input{display:block;width:100%;height:46px;margin-top:3px;border-radius:8px;border:1px solid var(--line);background:#1d120be8;color:var(--ink);font:700 17px "Alegreya Sans",sans-serif;padding:0 12px;user-select:text;-webkit-user-select:text}
+</style>
+<section id="title"><div><h1>Fox Hunters</h1><p>A nine-tailed fox has your girlfriend, ten thousand million miles away. Go and get her.</p></div>
+<div id="menu"><button class="btn hide" id="cont">Continue</button><div class="two" id="names"><label>Your name<input id="hn" maxlength="16" value="Aldric" autocomplete="off"></label><label>Her name<input id="wn" maxlength="16" value="Elowen" autocomplete="off"></label></div><button class="btn" id="newg" disabled>Raising the mountains…</button></div></section>
+<style>
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 3px #000c}#hud button{pointer-events:auto}
+#bars{position:absolute;left:12px;top:12px;width:min(44vw,210px);display:grid;gap:5px}.bar{height:13px;border-radius:7px;background:#0009;overflow:hidden;box-shadow:0 0 0 1px #0008}.bar i{display:block;height:100%;width:100%;transform-origin:left;background:#c93a2c}#bst{height:9px}#bst i{background:#e0b93f}.mini{display:flex;gap:6px}.mini .bar{flex:1;height:7px}#bfo i{background:#c8803a}#bwa i{background:#4aa3d8}#lvl{font-weight:800;font-size:15px;display:flex;justify-content:space-between;line-height:1.1}
+#mini{position:absolute;right:12px;top:12px;width:92px;height:92px;border-radius:50%;padding:0;overflow:hidden;box-shadow:0 0 0 3px #3b2617,0 0 0 4px #b98d4b}#mini canvas{width:100%;height:100%;display:block}
+#dist{background:#1d120b8c;border-radius:8px;padding:5px 9px;position:absolute;right:12px;top:110px;text-align:right;font-weight:800;font-size:14px;line-height:1.15;max-width:40vw}#dist small{display:block;font-weight:500;font-size:13px;color:#eadfc8}
+#quest{position:absolute;left:12px;top:86px;width:min(50vw,270px);font-size:14px;line-height:1.25;text-align:left;padding:6px 9px;border-radius:8px;background:#1d120b8c}#quest b{display:block;font-size:16px;color:var(--gold)}
+#feed{position:absolute;left:14px;top:196px;font-size:15px;font-weight:700;line-height:1.3}#feed div{animation:fd 2.6s forwards}@keyframes fd{0%{opacity:0;transform:translateX(-10px)}10%,70%{opacity:1;transform:none}100%{opacity:0}}
+#toast{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:max-content;max-width:86vw;background:#1d120be0;padding:8px 14px;border-radius:8px;text-align:center;font-weight:700;opacity:0;transition:opacity .2s}#toast.on{opacity:1}
+.ban{position:absolute;left:0;right:0;top:34%;text-align:center;opacity:0;padding:0 24px}.ban.on{animation:bn 4.2s}@keyframes bn{0%{opacity:0;transform:scale(1.15)}10%,80%{opacity:1;transform:none}100%{opacity:0}}.ban b{display:block;font-size:clamp(38px,10vw,64px);color:#ffe3a0;text-shadow:0 2px 0 #3a1a08,0 4px 24px #000}.ban span{font-size:18px;font-weight:700}
+#boss{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:min(40vw,440px);text-align:center;font-weight:800}@media(max-width:640px){#boss{top:180px;left:12px;transform:none;width:calc(100vw - 140px);text-align:left;font-size:15px}#feed{top:232px!important}}#boss .bar{height:12px;margin-top:3px}
+.pop{position:absolute;left:0;top:0;font-weight:800;font-size:20px;color:#fff;animation:pp .9s forwards;will-change:transform}.pop.crit{color:#ffdf6a;font-size:27px}.pop.bad{color:#ff7a63}@keyframes pp{to{opacity:0;margin-top:-52px}}
+.tag{position:absolute;left:0;top:0;width:96px;margin-left:-48px;text-align:center;font-size:13px;font-weight:700;line-height:1.1}.tag .bar{height:6px;margin-top:2px}
+#len{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#0000 52%,#05030155 100%)}body.build .cb{display:none}#vig{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #b3180c;opacity:0;transition:opacity .35s}#fade{position:absolute;inset:0;background:#dff6ff;opacity:0;pointer-events:none}
+.cb{position:absolute;border-radius:50%;background:#1d120b9c;box-shadow:inset 0 0 0 2px #e9d7ae66;width:58px;height:58px;padding:14px;touch-action:none}.cb:active,.cb.on{background:#8a5a22d0;box-shadow:inset 0 0 0 2px var(--gold)}
+#bA{right:20px;bottom:96px;width:88px;height:88px;padding:21px;background:#7c2014b8}#bJ{right:20px;bottom:26px}#bD{right:90px;bottom:26px}#bB{right:120px;bottom:100px}#bW{right:22px;bottom:194px;width:58px;height:58px;padding:13px;background:#8a5a22c8}#bH{right:92px;bottom:190px;width:52px;height:52px;padding:11px}
+#act{position:absolute;left:50%;bottom:176px;transform:translateX(-50%);background:var(--gold);color:#2a1608;text-shadow:none;border-radius:24px;padding:11px 20px;font-weight:800;font-size:17px;max-width:60vw;box-shadow:0 2px 12px #0008}
+#stick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:#0003;box-shadow:inset 0 0 0 2px #e9d7ae55;left:86px;bottom:20px;top:auto}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#e9d7ae99}
+#tabs{position:absolute;left:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px}#tabs button{width:46px;height:46px;padding:11px;border-radius:10px;background:#1d120bb0;box-shadow:inset 0 0 0 1px #e9d7ae55}
+#bui{position:absolute;left:0;right:0;bottom:170px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 10px}#bui button{background:#1d120bdd;border-radius:8px;min-height:44px;padding:8px 13px;font-weight:800;box-shadow:inset 0 0 0 1px #e9d7ae66}#bui .go{background:var(--gold);color:#2a1608;text-shadow:none}
+body:not(.touch) .cb,body:not(.touch) #stick{display:none}body:not(.touch) #act{bottom:110px}body:not(.touch) #bui{bottom:76px}#keys{position:absolute;right:14px;bottom:12px;font-size:14px;text-align:right;color:#eadfc8}body.touch #keys,body.touch #tW{display:none}#ammo{position:absolute;right:14px;bottom:86px;font-weight:800;font-size:17px;pointer-events:none}body.touch #ammo{right:20px;width:88px;bottom:101px;text-align:center;font-size:14px}body.build #ammo{display:none}.it i{display:block;font-style:normal;color:var(--gold);font-weight:700}.grid.wg{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}.wg .it{padding:12px 8px}.wg .it svg{width:46px;height:46px}.wg small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+@media(max-height:520px){#act{bottom:110px}#bui{bottom:90px}#toast{top:20%}.ban{top:24%}#quest{top:78px}#feed{top:150px}}
+body.touch #tabs{top:214px;left:auto;right:12px;bottom:auto;display:grid;grid-template-columns:46px 46px}@media(max-height:520px){body.touch #tabs{top:12px;right:120px;display:flex}}
+</style>
+<div id="hud" class="hide"><div id="len"></div><div id="vig"></div><div id="tags"></div><div id="pops"></div>
+<div id="bars"><div id="lvl"><span id="lv"></span><span id="gd"></span></div><div class="bar" id="bhp"><i></i></div><div class="bar" id="bst"><i></i></div><div class="mini"><div class="bar" id="bfo"><i></i></div><div class="bar" id="bwa"><i></i></div></div></div>
+<button id="quest" data-p="journal"></button><div id="feed"></div>
+<button id="mini" aria-label="Open the world map" data-p="map"><canvas width="184" height="184"></canvas></button><div id="dist"></div>
+<div id="boss" class="hide"><span></span><div class="bar"><i></i></div></div><div id="toast" role="status"></div><div class="ban" id="ban"><b></b><span></span></div>
+<div id="stick"><i></i></div><button id="act" class="hide"></button><div id="bui" class="hide"></div>
+<div id="tabs"><button data-p="weapons" id="tW" aria-label="Choose a weapon"></button><button data-p="bag" aria-label="Bag"></button><button data-p="craft" aria-label="Craft"></button><button data-p="build" aria-label="Build"></button><button data-p="pets" aria-label="Pets"></button><button data-p="hero" aria-label="Hero"></button><button data-p="menu" aria-label="Settings"></button></div>
+<button class="cb" id="bA" aria-label="Attack"></button><button class="cb" id="bJ" aria-label="Jump"></button><button class="cb" id="bD" aria-label="Dodge roll"></button><button class="cb" id="bB" aria-label="Block"></button><button class="cb" id="bW" aria-label="Choose a weapon"></button><div id="ammo"></div><button class="cb" id="bH" aria-label="Ride or dismount"></button>
+<div id="keys">WASD move, Shift sprint, Space jump, Q dodge<br>Click attack, right click block, E interact, R weapons (or 1 to 9), H horse<br>I bag, C craft, B build, P pets, M map, V view</div></div>
+<div id="fade"></div>
+<style>
+#panel{position:absolute;inset:0;background:#0d0805b8;display:flex;align-items:flex-end;justify-content:center}#sheet{width:min(760px,100%);max-height:88%;background:var(--panel);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -2px 0 #b98d4b}
+#sheet header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}#sheet h2{font-size:34px;color:#ffe3a0}#sheet .x{width:44px;height:44px;font-size:28px;line-height:1;border-radius:8px;background:var(--panel2)}
+#body{overflow-y:auto;padding:4px 16px 24px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#body h3{margin:18px 0 8px;font-size:18px;color:var(--gold)}#body p{margin:6px 0 12px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.it{background:var(--panel2);border-radius:10px;padding:10px 6px 8px;text-align:center;font-size:14px;line-height:1.15;position:relative;min-height:96px}.it svg{width:34px;height:34px;margin:0 auto 5px}.it b{display:block;font-size:17px}.it.sel{box-shadow:inset 0 0 0 2px var(--gold)}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel2);border-radius:10px;padding:10px 12px;margin-bottom:8px}.row svg{width:36px;height:36px}.row b{font-size:17px;display:block;line-height:1.15}.row small{font-size:14px;color:var(--dim);line-height:1.25;display:block}.row .no{color:#ff8f78}.row .btn{padding:8px 14px;min-height:44px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;touch-action:pan-x}.chips button{flex:none;min-height:44px;padding:8px 15px;border-radius:22px;background:var(--panel2);font-weight:700}.chips .on{background:var(--gold);color:#2a1608}
+#mapw{position:relative;overflow:hidden;border-radius:12px;background:#0c1a26;touch-action:none;height:min(62vh,104vw)}#mapw canvas{width:100%;height:100%;display:block}#mapz{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}#mapz button{width:46px;height:46px;border-radius:10px;background:#2a1c14ee;font-size:26px;font-weight:800;line-height:1}
+#talk{position:absolute;inset:0;background:#0d0805c0;display:flex;align-items:flex-end;justify-content:center;padding:16px}#talk>div{width:min(640px,100%);background:#f1e4c8;color:#2a1b10;border-radius:12px;padding:20px 20px 16px;margin-bottom:4vh}#talk h2{font-size:34px;color:#7c2014;margin-bottom:8px}#talk p{font-size:19px;line-height:1.4;margin:0 0 16px;white-space:pre-line}#talk .btn{background:#7c2014;color:#fff2da}#talk .acts{display:flex;gap:10px;justify-content:flex-end}
+input.pn{width:100%;height:38px;background:#1d120b;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:0 9px;font:800 17px "Alegreya Sans",sans-serif;margin-bottom:4px;user-select:text;-webkit-user-select:text}textarea{width:100%;height:84px;background:#1d120b;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:16px monospace;user-select:text;-webkit-user-select:text}
+@media(min-width:900px){#panel{align-items:center}#sheet{border-radius:16px;max-height:84%}}
+</style>
+<div id="panel" class="hide"><div id="sheet" role="dialog" aria-modal="true"><header><h2 id="ph"></h2><button class="x" id="px" aria-label="Close">×</button></header><div id="body"></div></div></div>
+<div id="talk" class="hide"><div role="dialog" aria-modal="true"><h2></h2><p></p><div class="acts"></div></div></div>
+<script src="../lib/three-128.js"></script>
+<script src="world.js"></script><script src="models.js"></script><script src="engine.js"></script><script src="data.js"></script><script src="game.js"></script><script src="ui.js"></script>
+</body></html>

@@ -5,6 +5,7 @@ Adds the home screen files, offline cache and local 3D library."""
 import sys,os,re,json,hashlib,shutil
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=sys.argv[1]
 G={ # folder: (name, short name, colour, colour 2, emoji, line on the games page)
+'fox-hunters':('Fox Hunters','Fox Hunters','#8a2c1c','#7fe3ff','🦊','Cross a giant round world with up to 10 wild pets and face the massive nine-tailed fox'),
 'robots-vs-the-virus-king':('Robots vs the Virus King','Virus King','#8c1f18','#3fd0c0','🤖','Invent a giant robot army, build your own robot suit and stop the Virus King'),
 'inventor-battle-lab':('Inventor Battle Lab','Inventor Lab','#a5401a','#ffc83a','🛠️','Be the inventor! Build weapons and robots from endless parts, print them and go to battle'),
 'parkour-challenge-world':('Parkour Challenge World','Parkour World','#7a35ea','#ffd23f','🏃‍♀️','Jump through 100 different parkours in 10 lands and win 5 vehicles to drive'),
